@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pizzas &amp; Pyjamas pizza buddy quiz</title>
+<meta name="description" content="Find your pizza buddy at Pizzas &amp; Pyjamas.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF6EC,#10261A);--ink:light-dark(#1E3A26,#FBF6EC);--green:light-dark(#2F6B3A,#6DB27A);--red:light-dark(#C8102E,#FF6B7D);--card:light-dark(#FFFFFF,#183824);--soft:light-dark(#EFE6D2,#244A31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 'Patrick Hand',system-ui,sans-serif;overflow-x:clip}
+.stripes{height:22px;background:repeating-linear-gradient(90deg,var(--green) 0 18px,var(--bg) 18px 40px)}
+main{max-width:560px;margin:0 auto;padding:22px 18px 48px}
+h1,h2,h3{font-family:'Caveat Brush','Patrick Hand',cursive;font-weight:400;line-height:1.05;margin:0 0 10px;color:var(--red)}
+h1{font-size:clamp(40px,11vw,54px)}
+h2{font-size:34px}
+p{margin:0 0 14px}
+.kicker{font-size:20px;color:var(--green);margin:0}
+button,.btn{font:inherit;font-size:20px;min-height:52px;padding:10px 18px;border-radius:999px;border:2px solid var(--green);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.green{background:var(--green);border-color:var(--green);color:#fff}
+.wide{width:100%}
+.small{font-size:17px;min-height:44px;padding:6px 14px}
+.big{font-size:26px;min-height:68px;padding:12px 28px}
+textarea{font:inherit;font-size:16px;width:100%;min-height:120px;padding:12px 14px;border:2px solid var(--green);border-radius:14px;background:var(--card);color:var(--ink)}
+input,select{font:inherit;font-size:20px;width:100%;padding:12px 14px;border:2px solid var(--green);border-radius:14px;background:var(--card);color:var(--ink)}
+label{display:block;margin:0 0 6px}
+.card{background:var(--card);border:2px solid var(--green);border-radius:20px;padding:18px}
+.bow{display:block;margin:0 auto 4px;width:120px;height:auto}
+.note{font-size:17px;color:var(--green)}
+.quote{border-left:4px solid var(--red);padding:2px 0 2px 14px;margin:18px 0}
+.progress{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 20px}
+.progress i{display:block;height:100%;background:var(--red);transition:width .2s}
+.q{font-size:32px;line-height:1.15;margin:0 0 22px}
+.opts{display:grid;gap:12px}
+.opts button{min-height:78px;font-size:25px;border-radius:20px}
+.on{background:var(--green)!important;border-color:var(--green)!important;color:#fff!important}
+.or{text-align:center;color:var(--red);font-family:'Caveat Brush',cursive;font-size:26px;line-height:1}
+.scale{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.scale button{border-radius:14px;font-size:24px;padding:0;min-height:58px}
+.ends{display:flex;justify-content:space-between;font-size:16px;color:var(--green);margin-top:6px}
+.picks{display:grid;gap:8px}
+.picks button{justify-content:flex-start;text-align:left;border-radius:16px;font-size:18px;min-height:52px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.code{font-family:'Caveat Brush',cursive;font-size:clamp(34px,10vw,52px);letter-spacing:.06em;color:var(--red);text-align:center;line-height:1.1;margin:4px 0 8px;overflow-wrap:anywhere}
+.stack{display:grid;gap:14px}
+.link{background:none;border:0;color:var(--green);text-decoration:underline;min-height:44px;padding:0 4px;font-size:18px;border-radius:8px}
+.msg{font-size:17px;color:var(--green);min-height:1.4em;margin:6px 0 0}
+.host main{max-width:1100px}
+.tally{display:flex;gap:22px;flex-wrap:wrap;font-size:20px;margin:0 0 18px}
+.tally b{font-family:'Caveat Brush',cursive;font-size:42px;color:var(--red);font-weight:400;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.group h3{font-size:32px;line-height:1.1;margin:0 0 2px}
+.pct{font-family:'Caveat Brush',cursive;font-size:30px;color:var(--green);margin:0 0 6px;line-height:1}
+.group .lbl{margin:8px 0 2px;font-size:17px;color:var(--green)}
+.group ul{margin:0 0 10px;padding-left:20px;font-size:17px}
+.people{list-style:none;padding:0;margin:0}
+.people li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed var(--soft);padding:4px 0}
+.tag{font-size:15px;padding:2px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.tag.wait{background:var(--red);color:#fff}
+section{margin:0 0 30px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--green);min-height:44px;display:flex;align-items:center}
+details ul{padding-left:20px;font-size:17px}
+.reveal{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
+.reveal main{max-width:1400px}
+.reveal h1{font-size:clamp(48px,7vw,84px);text-align:center}
+.reveal .lead{text-align:center;max-width:760px;margin:0 auto 26px;font-size:22px}
+.reveal .group h3{font-size:46px}
+.reveal .group ul,.reveal .group .lbl{font-size:20px}
+.close{position:fixed;top:30px;right:14px;z-index:6}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stripes"></div>
+<main id="app"><h1>Find your pizza buddy</h1><p>Loading the quiz…</p></main>
+<div id="reveal" class="reveal" hidden></div>
+<div class="stripes"></div>
+<script>
+{
+// ---------- content ----------
+const BLURB="Your pizza buddy is your homie for tonight. You build a pizza together, then team up or go head to head in every game. New friend, unlocked.";
+const NOT_DATING="Not a dating thing, promise. Just a friend thing.";
+// Ten-Item Personality Inventory (Gosling, Rentfrow & Swann, 2003). [text, trait, reverse-scored]
+const TIPI=[["Extraverted, enthusiastic","E",0],["Critical, quarrelsome","A",1],["Dependable, self-disciplined","C",0],["Anxious, easily upset","S",1],["Open to new experiences, complex","O",0],["Reserved, quiet","E",1],["Sympathetic, warm","A",0],["Disorganized, careless","C",1],["Calm, emotionally stable","S",0],["Conventional, uncreative","O",1]];
+// trait weights: extraversion and agreeableness similarity matter most for new friendships
+const TW={E:1.5,A:1.5,O:1,C:1,S:1};
+const HIGH={E:"outgoing",A:"warm",O:"curious",C:"organised",S:"calm"};
+// [question, option A, option B, follow-up to chat about]
+const QS=[
+ ["Real tree or fake tree?","Real tree","Fake tree","Worst Christmas decoration you have ever seen?"],
+ ["Mariah Carey on 1 November or never?","1 November","Never","The one Christmas song you would ban forever?"],
+ ["Open presents on Christmas Eve or morning?","Christmas Eve","Christmas morning","What is your family's weirdest tradition?"],
+ ["Chaos or control?","Chaos","Control","Last time your plans completely fell apart?"],
+ ["Plan the trip or just turn up?","Plan the trip","Just turn up","Best trip that went totally off plan?"],
+ ["Main character or chaotic sidekick?","Main character","Chaotic sidekick","Who is the main character in your friend group?"],
+ ["Early bird or night owl?","Early bird","Night owl","What does your perfect day look like?"],
+ ["Go through your partner's phone: never or fair game?","Never","Fair game","Would you want them to go through yours?"],
+ ["Stay friends with an ex: mature or red flag?","Mature","Red flag","Where is the line for you?"],
+ ["Split the bill on a first date, or whoever asked pays?","Split the bill","Whoever asked pays","Best or worst first date story you have heard?"],
+ ["Ghosting: rude or sometimes necessary?","Rude","Sometimes necessary","Have you ever ghosted anyone?"],
+ ["Text back instantly or leave them on read?","Text back instantly","Leave them on read","Longest you have left someone on read?"],
+ ["Voice notes or texts?","Voice notes","Texts","Longest voice note you have sent?"],
+ ["Pineapple on pizza: yes or crime?","Yes","Crime","Your dream pizza topping combo?"],
+ ["Matching pyjama set or old uni hoodie?","Matching pyjama set","Old uni hoodie","Story behind what you are wearing tonight?"]
+];
+const DEEP=["What is the best thing that happened to you this year?","What is something you want to do in 2027?","What would make tonight a great night for you?","Who in your life always makes you laugh, and why?","What is something you are weirdly good at?","What is a small thing that makes your day better?"];
+const NT=TIPI.length, NQ=QS.length, MAXSTARS=3, STEPS=NT+NQ+1;
+const BOW='<svg class="bow" viewBox="0 0 240 110" aria-hidden="true"><g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--red)"><path d="M120 48C80 2 10-6 4 28C-2 62 68 68 120 48Z"/><path d="M120 48C160 2 230-6 236 28C242 62 172 68 120 48Z"/><path d="M112 54C94 76 80 92 56 104"/><path d="M128 54C146 76 160 92 184 104"/></g><circle cx="120" cy="49" r="13" style="fill:var(--red)"/></svg>';
+
+// ---------- helpers ----------
+const app=document.getElementById('app'), rv=document.getElementById('reveal');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const GK='pp-buddy-guest-v1';
+const newTok=()=>Array.from({length:20},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+const fresh=()=>({step:'name',name:'',i:0,tipi:[],ans:[],stars:[],tok:newTok()});
+const msgFor=s=>`Pizzas & Pyjamas buddy quiz: ${s.name}, code ${encode(s)}, id ${s.tok}`;
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const valid=d=>d&&typeof d.name==='string'&&Array.isArray(d.ans)&&d.ans.length===NQ&&Array.isArray(d.tipi)&&d.tipi.length===NT;
+
+// Backup code for guests who cannot save to the page: 10 x 3 bits + 15 x 1 bit + 3 x 4 bits, base32 + check
+const AL="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const chk=d=>AL[d.reduce((t,x,i)=>t+(x+1)*(i+3),0)%32];
+function encode(s){
+ let v=0n;const push=(x,b)=>{v=(v<<BigInt(b))|BigInt(x)};
+ s.tipi.forEach(x=>push(x-1,3));s.ans.forEach(x=>push(x,1));for(let k=0;k<MAXSTARS;k++)push(s.stars[k]??15,4);
+ v<<=3n;const d=[];for(let i=0;i<12;i++){d.unshift(Number(v&31n));v>>=5n}
+ const c=d.map(x=>AL[x]).join('')+chk(d);return c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8);
+}
+function decode(code){
+ const c=String(code).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
+ if(c.length!==13)return null;
+ const d=[...c.slice(0,12)].map(x=>AL.indexOf(x));
+ if(d.some(x=>x<0)||chk(d)!==c[12])return null;
+ let v=d.reduce((t,x)=>t*32n+BigInt(x),0n)>>3n;
+ const pop=b=>{const x=Number(v&((1n<<BigInt(b))-1n));v>>=BigInt(b);return x};
+ const stars=[pop(4),pop(4),pop(4)].reverse().filter(x=>x<NQ);
+ const ans=Array.from({length:NQ},()=>pop(1)).reverse();
+ const tipi=Array.from({length:NT},()=>pop(3)+1).reverse();
+ if(tipi.some(x=>x>7))return null;
+ return{tipi,ans,stars};
+}
+
+// ---------- matching ----------
+function traits(t){const s={E:0,A:0,C:0,S:0,O:0};TIPI.forEach(([,k,r],i)=>{s[k]+=(r?8-t[i]:t[i])/2});return s}
+// values: each person's importance-weighted agreement, combined by geometric mean (starred = 5x)
+function sat(a,b){let w=0,m=0;for(let i=0;i<NQ;i++){const x=(a.stars||[]).includes(i)?5:1;w+=x;if(a.ans[i]===b.ans[i])m+=x}return m/w}
+function score(a,b){
+ const v=Math.sqrt(sat(a,b)*sat(b,a));
+ const ta=traits(a.tipi),tb=traits(b.tipi);let d=0,w=0;
+ for(const k in TW){d+=TW[k]*Math.abs(ta[k]-tb[k]);w+=TW[k]}
+ const p=1-d/(6*w);
+ return 0.6*v+0.4*p;
+}
+const pairKey=(a,b)=>[a,b].sort().join('|');
+function seedPick(arr,seed,n){const a=[...arr];let x=[...seed].reduce((t,c)=>(t*31+c.charCodeAt(0))>>>0,7);for(let i=a.length-1;i>0;i--){x=(x*1103515245+12345)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+function groupInfo(ps){
+ let tot=0,n=0;for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){tot+=score(ps[i],ps[j]);n++}
+ const pct=Math.round(100*tot/(n||1));
+ const agree=QS.map((_,i)=>i).filter(i=>ps.every(p=>p.ans[i]===ps[0].ans[i]));
+ const diff=QS.map((_,i)=>i).filter(i=>!agree.includes(i));
+ const starred=agree.filter(i=>ps.some(p=>(p.stars||[]).includes(i)));
+ const ts=ps.map(p=>traits(p.tipi));
+ const both=Object.keys(HIGH).filter(k=>ts.every(t=>t[k]>=5)).map(k=>HIGH[k]);
+ const seed=ps.map(p=>p.name).join('');
+ const why=[`Same answer on ${agree.length} of ${NQ} questions`];
+ if(both.length)why.push(`${ps.length>2?'You are all':'You are both'} ${andList(both.slice(0,3))}`);
+ starred.slice(0,2).forEach(i=>why.push(`${ps.length>2?'You all':'You both'} care about this one: ${QS[i][0].split(/[:?]/)[0]} (${QS[i][1+ps[0].ans[i]]})`));
+ const talk=[];
+ const light=seedPick(starred.length?starred:agree.length?agree:diff,seed,1)[0];
+ if(light!==undefined)talk.push(QS[light][3]);
+ if(ps.length===2&&diff.length){const i=seedPick(diff,seed+'d',1)[0];talk.push(`Settle this: ${QS[i][0]} ${ps[0].name} says ${QS[i][1+ps[0].ans[i]]}, ${ps[1].name} says ${QS[i][1+ps[1].ans[i]]}.`)}
+ talk.push(seedPick(DEEP,seed+'q',1)[0]);
+ return{pct,why,talk};
+}
+// pair the most compatible two first, then the next, and so on; odd ones out join their best-fit group
+function matchmake(people,groups,apart){
+ const inG=new Set(groups.flat()), byId=Object.fromEntries(people.map(p=>[p.id,p]));
+ const w=people.filter(p=>!inG.has(p.id)), ban=new Set(apart.map(x=>pairKey(x[0],x[1])));
+ const c=[];
+ for(let i=0;i<w.length;i++)for(let j=i+1;j<w.length;j++)if(!ban.has(pairKey(w[i].id,w[j].id)))c.push([w[i],w[j],score(w[i],w[j])]);
+ c.sort((x,y)=>y[2]-x[2]);
+ const used=new Set(), out=groups.map(gr=>[...gr]);
+ for(const [a,b] of c){if(used.has(a.id)||used.has(b.id))continue;out.push([a.id,b.id]);used.add(a.id);used.add(b.id)}
+ for(const p of w.filter(p=>!used.has(p.id))){
+  let best=-1,bi=-1;
+  out.forEach((gr,gi)=>{if(gr.length>2||gr.some(id=>ban.has(pairKey(id,p.id))))return;const f=gr.reduce((t,id)=>t+score(byId[id],p),0)/gr.length;if(f>best){best=f;bi=gi}});
+  if(bi<0)out.forEach((gr,gi)=>{if(gr.some(id=>ban.has(pairKey(id,p.id))))return;const f=gr.reduce((t,id)=>t+score(byId[id],p),0)/gr.length;if(f>best){best=f;bi=gi}});
+  if(bi>=0)out[bi].push(p.id);
+ }
+ return out;
+}
+
+// ---------- relay + encryption ----------
+// No sign-in needed. Answers travel through ntfy.sh, a free public message relay.
+// Each answer is locked with the host's public key, so only the host link can read it.
+const RELAY='https://ntfy.sh', ANS='ppq-a-zcjgg7y4dbn4h7248t', CFGT='ppq-c-duhcrr8jwxd5a3ct48';
+const HOST_PUB={x:'lNEXCOygfuoDggTRoEyiJF_WNIHjx0WB9vYnlu4ppI0',y:'-NuKd0emsx1_RDuOiRUe6Ya4uXR-yRe8Z6bJutyJi8I'};
+const buddyTopic=t=>'ppq-b-'+t;
+const te=new TextEncoder(), td=new TextDecoder(), S=crypto.subtle, EC={name:'ECDH',namedCurve:'P-256'};
+const b64u=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function seal(obj){
+ const hk=await S.importKey('jwk',{kty:'EC',crv:'P-256',x:HOST_PUB.x,y:HOST_PUB.y,ext:true},EC,false,[]);
+ const eph=await S.generateKey(EC,true,['deriveKey']);
+ const k=await S.deriveKey({name:'ECDH',public:hk},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await S.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(obj)));
+ return 'v1.'+b64u(await S.exportKey('raw',eph.publicKey))+'.'+b64u(iv)+'.'+b64u(ct);
+}
+let hostPriv=null, cfgKey=null;
+async function unseal(s){
+ const p=String(s).split('.');if(p[0]!=='v1'||p.length!==4)throw new Error('not an answer');
+ const ep=await S.importKey('raw',ub64u(p[1]),EC,false,[]);
+ const k=await S.deriveKey({name:'ECDH',public:ep},hostPriv,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(td.decode(await S.decrypt({name:'AES-GCM',iv:ub64u(p[2])},k,ub64u(p[3]))));
+}
+async function lock(obj){const iv=crypto.getRandomValues(new Uint8Array(12));return 'c1.'+b64u(iv)+'.'+b64u(await S.encrypt({name:'AES-GCM',iv},cfgKey,te.encode(JSON.stringify(obj))))}
+async function unlock(s){const p=String(s).split('.');if(p[0]!=='c1'||p.length!==3)throw new Error('not config');return JSON.parse(td.decode(await S.decrypt({name:'AES-GCM',iv:ub64u(p[1])},cfgKey,ub64u(p[2]))))}
+async function post(topic,text){const r=await fetch(RELAY+'/'+topic,{method:'POST',body:text});if(!r.ok)throw new Error('relay '+r.status);return r}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+let relayUp=null;
+// one live connection per channel; it replays everything the relay still holds (12 hours), then streams new messages
+function listen(topic,onMsg){
+ const seen=new Set();let es=null,timer=null;
+ const open=()=>{
+  es=new EventSource(RELAY+'/'+topic+'/sse?since=all');
+  es.addEventListener('open',()=>{if(relayUp!==true){relayUp=true;render()}});
+  es.addEventListener('message',e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(!m||m.event!=='message'||seen.has(m.id))return;seen.add(m.id);onMsg(m)});
+  es.addEventListener('error',()=>{if(es.readyState===2){if(relayUp!==false){relayUp=false;render()}again()}});
+ };
+ const again=()=>{if(timer)return;timer=setTimeout(()=>{timer=null;if(es)es.close();open()},4000)};
+ open();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!es||es.readyState===2))again()});
+}
+
+// ---------- host key ----------
+// The host link ends in #host=<secret>. It is stored on that device and never sent anywhere.
+const HKEY='pp-buddy-host-key';
+let owner=false;
+async function loadHostKey(){
+ const m=location.hash.match(/host=([A-Za-z0-9_-]{40,50})/);
+ const d=m?m[1]:load(HKEY,null);
+ if(!d)return false;
+ try{
+  hostPriv=await S.importKey('jwk',{kty:'EC',crv:'P-256',x:HOST_PUB.x,y:HOST_PUB.y,d,ext:true},EC,false,['deriveKey']);
+  const t=await unseal(await seal({ok:1}));if(!t.ok)throw new Error('wrong key');
+  cfgKey=await S.importKey('raw',await S.digest('SHA-256',te.encode('pp-cfg:'+d)),'AES-GCM',false,['encrypt','decrypt']);
+  save(HKEY,d);
+  if(m)history.replaceState(null,'',location.pathname+location.search);
+  return true;
+ }catch(e){hostPriv=null;cfgKey=null;return false}
+}
+
+// ---------- guest quiz ----------
+let g=load(GK,null)||fresh();
+if(!g.tok||g.tok.length<16)g.tok=newTok();
+let onHost=null; // the host's phone, handed to a guest
+const quiz=()=>onHost||g;
+const keep=()=>{if(!onHost)save(GK,g)};
+
+function vName(){
+ const s=quiz();
+ return `${BOW}<h1>Find your pizza buddy</h1>
+ <p class="quote">${esc(BLURB)}</p>
+ <p>Answer a few quick questions and we will find the person you are most likely to vibe with. ${esc(NOT_DATING)}</p>
+ <form id="nameForm" class="stack">
+  <div><label for="nm">Your name</label><input id="nm" name="nm" autocomplete="given-name" maxlength="30" required value="${esc(s.name)}"></div>
+  <button class="primary wide">Start</button>
+ </form>
+ <p class="note" style="margin-top:14px">Takes 2 minutes. No wrong answers. Only Narayani sees what you pick.</p>
+ ${onHost?'<p><button class="link" data-act="cancelHostQuiz">Back to the host view</button></p>':''}
+ ${owner&&hostHidden?'<p><button class="link" data-act="showHost">Back to the host view</button></p>':''}`;
+}
+const prog=n=>`<div class="progress"><i style="width:${n/STEPS*100}%"></i></div>`;
+const backLink='<p style="margin-top:18px"><button class="link" data-act="back">Back</button></p>';
+function vTipi(){
+ const s=quiz(), v=s.tipi[s.i];
+ return `<p class="kicker">Part 1 of 2: about you · ${s.i+1} of ${NT}</p>${prog(s.i)}
+ <p style="margin:0 0 4px">I see myself as:</p>
+ <h2 class="q">${esc(TIPI[s.i][0])}</h2>
+ <div class="scale" role="group" aria-label="1 means not me at all, 7 means so me">${[1,2,3,4,5,6,7].map(k=>`<button data-act="tipi" data-v="${k}" class="${v===k?'on':''}">${k}</button>`).join('')}</div>
+ <div class="ends"><span>Not me at all</span><span>So me</span></div>
+ ${backLink}`;
+}
+function vQ(){
+ const s=quiz(), q=QS[s.i], a=s.ans[s.i];
+ return `<p class="kicker">Part 2 of 2: this or that · ${s.i+1} of ${NQ}</p>${prog(NT+s.i)}
+ <h2 class="q">${esc(q[0])}</h2>
+ <div class="opts">
+  <button data-act="pick" data-v="0" class="${a===0?'on':''}">${esc(q[1])}</button>
+  <div class="or">or</div>
+  <button data-act="pick" data-v="1" class="${a===1?'on':''}">${esc(q[2])}</button>
+ </div>${backLink}`;
+}
+function vStars(){
+ const s=quiz();
+ return `<p class="kicker">Last step</p>${prog(STEPS-1)}
+ <h2 class="q">Which answers matter most to you?</h2>
+ <p>Pick up to ${MAXSTARS}. These count extra when we find your buddy. You can skip this.</p>
+ <div class="picks">${QS.map((q,i)=>`<button data-act="star" data-v="${i}" class="${s.stars.includes(i)?'on':''}" aria-pressed="${s.stars.includes(i)}">${esc(q[0].split(/[:?]/)[0])}: ${esc(q[1+s.ans[i]])}</button>`).join('')}</div>
+ <p class="note" style="margin-top:10px">${s.stars.length} of ${MAXSTARS} picked</p>
+ <button class="primary wide" data-act="finish" style="margin-top:6px">Done</button>
+ ${backLink}`;
+}
+function vSaving(){return `${BOW}<h1>Sending…</h1><p>One moment.</p>`}
+function vBuddy(b){
+  return `${BOW}<p class="kicker" style="text-align:center">Matched!</p><h1 style="text-align:center">Your pizza buddy is ${esc(andList(b.names))}</h1>
+  <div class="card"><p class="pct">${esc(b.pct)}% match</p>
+  <ul>${(b.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+  <p class="lbl note" style="margin:8px 0 2px">Talk about</p><ul>${(b.talk||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
+  <p class="quote">${esc(BLURB)}</p>`;
+}
+const okBuddy=b=>b&&Array.isArray(b.names)&&b.names.length;
+function vWaiting(){
+ if(okBuddy(mine))return vBuddy(mine);
+ return `${BOW}<h1>You are in, ${esc(g.name)}!</h1>
+ <p>Your answers are with Narayani. When she hits matchmake, your pizza buddy pops up right here.</p>
+ <p>Keep this page open, or come back to it later on this phone.</p>
+ ${relayUp===false?'<p class="msg">Waiting for the internet to come back…</p>':''}
+ <p><button class="link" data-act="restart">Redo the quiz</button></p>`;
+}
+function vCode(){
+ if(okBuddy(mine))return vBuddy(mine);
+ const code=encode(g), m=msgFor(g);
+ return `${BOW}<h1>Almost there, ${esc(g.name)}!</h1>
+ <p>Your answers did not send. Check your internet and try again, or send them to Narayani on WhatsApp.</p>
+ <button class="primary wide big" data-act="retrySave">Try sending again</button>
+ <a class="btn green wide" style="margin-top:12px" href="https://wa.me/?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Send on WhatsApp instead</a>
+ <div class="card" style="margin:16px 0">
+  <p class="note" style="text-align:center;margin:0">Your code</p>
+  <div class="code">${code}</div>
+  <button class="small wide" data-act="copy">Copy the message</button>
+  <p class="msg" id="copyMsg" aria-live="polite"></p>
+ </div>
+ <p>No WhatsApp? Just show Narayani this screen.</p>
+ <p class="note">Your buddy still pops up right here when Narayani hits matchmake. Keep this page open.</p>
+ <p><button class="link" data-act="restart">Redo the quiz</button></p>`;
+}
+function vHostAdded(s){
+ return `${BOW}<h1>Saved ${esc(s.name)}!</h1>
+ <p>Hand the phone to the next person, or go back to the host view.</p>
+ <div class="stack"><button class="primary" data-act="hostQuiz">Next person</button><button data-act="cancelHostQuiz">Back to the host view</button></div>`;
+}
+// the guest's own private channel: the host sends their buddy here
+let mine=null, mineAt=0;
+const watching=new Set();
+function watchMine(){
+ const tok=g.tok;
+ if(owner||watching.has(tok))return;watching.add(tok);
+ listen(buddyTopic(tok),m=>{
+  if(tok!==g.tok)return;
+  let d;try{d=JSON.parse(m.message)}catch(_){return}
+  if(!d||(+d.at||0)<mineAt)return;mineAt=+d.at||0;
+  const was=JSON.stringify(mine);mine=okBuddy(d.b)?d.b:null;
+  if(JSON.stringify(mine)!==was&&!onHost&&(g.step==='code'||g.step==='waiting')){render();if(mine)scrollTo(0,0)}
+ });
+}
+async function saveGuest(){
+ g.step='saving';keep();render();
+ try{
+  const box=await seal({n:g.name,c:encode(g),k:g.tok,at:Date.now(),by:'guest'});
+  await withTimeout(post(ANS,box),12000);
+  g.step='waiting';
+ }catch(e){g.step='code'}
+ keep();watchMine();render();scrollTo(0,0);
+}
+
+// ---------- host ----------
+const HC='pp-buddy-host-answers-v2', HCFG='pp-buddy-host-config-v2';
+const normCfg=c=>({groups:Array.isArray(c&&c.groups)?c.groups.filter(Array.isArray):[],apart:Array.isArray(c&&c.apart)?c.apart.filter(Array.isArray):[],removed:Array.isArray(c&&c.removed)?c.removed.slice(-60):[],at:+(c&&c.at)||0});
+let people=[], cfg=normCfg(null), subs={}, hostNote='', redoArmed=false, hostHidden=false, hostStarted=false;
+const byId=id=>people.find(p=>p.id===id);
+// newest answers per name win, so a guest who redoes the quiz replaces their old answers
+function rebuild(){
+ const latest={};
+ for(const s of Object.values(subs)){
+  if(cfg.removed.includes(s.tok))continue;
+  const d=decode(s.code);if(!d)continue;
+  const k=s.name.trim().toLowerCase();
+  if(!latest[k]||latest[k].at<s.at)latest[k]={id:s.tok,name:s.name,tok:s.tok,at:s.at,by:s.by,...d};
+ }
+ people=Object.values(latest).sort((a,b)=>a.at-b.at);
+}
+function addSub(s){
+ if(!s||typeof s.n!=='string'||typeof s.k!=='string'||!/^[a-z0-9]{6,24}$/.test(s.k)||!decode(s.c))return false;
+ const name=s.n.trim().slice(0,30);if(!name)return false;
+ subs[s.k]={name,code:s.c,tok:s.k,at:+s.at||Date.now(),by:String(s.by||'guest').slice(0,12)};
+ save(HC,subs);return true;
+}
+function startHost(){
+ if(hostStarted)return;hostStarted=true;
+ subs=load(HC,{})||{};cfg=normCfg(load(HCFG,null));rebuild();
+ listen(ANS,async m=>{try{if(addSub(await unseal(m.message))){rebuild();render()}}catch(e){}});
+ listen(CFGT,async m=>{try{const c=normCfg(await unlock(m.message));if(c.at>cfg.at){cfg=c;save(HCFG,cfg);rebuild();render()}}catch(e){}});
+}
+// config syncs (locked) to any other device that has the host link
+function saveCfg(groups,apart){
+ cfg.groups=groups;cfg.apart=apart;cfg.at=Date.now();save(HCFG,cfg);
+ const snap={groups:cfg.groups,apart:cfg.apart,removed:cfg.removed,at:cfg.at};
+ lock(snap).then(t=>post(CFGT,t)).catch(()=>{});
+}
+const cleanGroups=gs=>gs.map(gr=>gr.filter(id=>byId(id))).filter(gr=>gr.length>1);
+function buddyFor(id,gr){
+ const ps=gr.map(byId).filter(Boolean), me=byId(id), others=ps.filter(p=>p.id!==id);
+ if(!me||!others.length)return null;
+ const inf=groupInfo([me,...others]);
+ return{names:others.map(p=>p.name),pct:inf.pct,why:inf.why,talk:inf.talk};
+}
+let sendFails=0;
+function sendBuddy(id,b){
+ const p=byId(id);if(!p||!p.tok)return;
+ post(buddyTopic(p.tok),JSON.stringify({b,at:Date.now()})).catch(()=>{sendFails++;hostNote='Some phones did not get their buddy. Check the wifi, then press Send buddies to phones again.';render()});
+}
+function pushBuddies(groups,changedIds){for(const gr of groups)for(const id of gr)if(changedIds.has(id))sendBuddy(id,buddyFor(id,gr))}
+function clearBuddies(ids){for(const id of ids)sendBuddy(id,null)}
+function doMatchmake(){
+ const before=cleanGroups(cfg.groups), out=matchmake(people,before,cfg.apart);
+ const changed=new Set();
+ out.forEach((gr,gi)=>{const old=before[gi];if(!old||old.length!==gr.length)gr.forEach(id=>changed.add(id))});
+ saveCfg(out,cfg.apart);pushBuddies(out,changed);
+ const left=people.length-out.flat().length;
+ hostNote=changed.size?`Matched ${changed.size} ${changed.size===1?'person':'people'}. Their buddy is on their phone now.`:'Everyone already has a buddy.';
+ if(left)hostNote+=` ${left} could not be matched because of your keep-apart list.`;
+ render();
+}
+function hostAddAnswer(s,by){
+ const sub={n:s.name,c:encode(s),k:s.tok||newTok(),at:Date.now(),by};
+ addSub(sub);rebuild();
+ seal(sub).then(t=>post(ANS,t)).catch(()=>{});
+}
+function groupCard(gr,gi,big){
+ const ps=gr.map(byId).filter(Boolean); if(ps.length<2)return '';
+ const inf=groupInfo(ps), title=andList(ps.map(p=>esc(p.name))).replace(/ and ([^,]*)$/,' &amp; $1');
+ return `<div class="card group"><h3>${title}</h3><p class="pct">${inf.pct}% match</p>
+  <ul>${inf.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+  <p class="lbl">Talk about</p><ul>${inf.talk.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+  ${big?'':`<button class="small" data-act="unpair" data-g="${gi}">Unpair</button>`}</div>`;
+}
+function vHost(){
+ const groups=cleanGroups(cfg.groups), inG=new Set(groups.flat()), w=people.filter(p=>!inG.has(p.id));
+ const opts=people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+ return `<h1>Pizza buddy host view</h1>
+ <p class="note">Only you see this host view and everyone's answers. Keep your host link to yourself. Guests who scan the QR code see the quiz.</p>
+ ${relayUp===null?'<p>Connecting…</p>':relayUp===false?'<p class="msg">Cannot reach the internet right now. Answers already on this device are safe.</p>':''}
+ <div class="tally"><span><b>${people.length}</b>answered</span><span><b>${groups.length}</b>buddy groups</span><span><b>${w.length}</b>waiting</span></div>
+ <div class="row" style="margin-bottom:8px">
+  <button class="primary big" data-act="match" ${w.length&&people.length>1?'':'disabled'}>Go ahead and matchmake</button>
+  <button class="green" data-act="show" ${groups.length?'':'disabled'}>Show on big screen</button>
+  <button class="link" data-act="resend" ${groups.length?'':'disabled'}>Send buddies to phones again</button>
+ </div>
+ <p class="msg" aria-live="polite">${esc(hostNote)}</p>
+ <p class="note">Everyone's buddy pops up on their own phone the moment you press it. Matchmaking pairs only the people who are waiting. Buddies you already matched stay together, so late arrivals are easy.</p>
+ <section>
+  <h2>Buddies</h2>
+  ${groups.length?`<div class="groups">${groups.map((gr,gi)=>groupCard(gr,gi,false)).join('')}</div>`:'<p class="note">No buddies yet. Once people have answered, press Go ahead and matchmake.</p>'}
+ </section>
+ <div class="cols">
+  <section class="card">
+   <h2>Who has answered</h2>
+   ${people.length?`<ul class="people">${people.map(p=>`<li><span>${esc(p.name)}</span><span class="row"><span class="tag ${inG.has(p.id)?'':'wait'}">${inG.has(p.id)?'matched':'waiting'}</span><button class="link" data-act="del" data-id="${esc(p.id)}">Remove</button></span></li>`).join('')}</ul>`:'<p class="note">Nobody yet. Answers show up here live.</p>'}
+   <p class="note" style="margin-top:10px">Answers wait online for 12 hours. If people answer early, open this page at least once in that time so they get saved on this device.</p>
+  </section>
+  <section class="card">
+   <h2>Keep apart</h2>
+   <p>People who already know each other well, like couples or siblings, so they meet someone new.</p>
+   <form id="apartForm" class="stack">
+    <div class="row"><div style="flex:1 1 130px"><label for="ap1">Person</label><select id="ap1">${opts}</select></div><div style="flex:1 1 130px"><label for="ap2">and</label><select id="ap2">${opts}</select></div></div>
+    <button ${people.length>1?'':'disabled'}>Keep these two apart</button>
+   </form>
+   ${cfg.apart.length?`<ul class="people" style="margin-top:12px">${cfg.apart.map((x,i)=>`<li><span>${esc(byId(x[0])?.name||'Removed')} and ${esc(byId(x[1])?.name||'Removed')}</span><button class="link" data-act="unapart" data-i="${i}">Remove</button></li>`).join('')}</ul>`:''}
+  </section>
+  <section class="card">
+   <h2>Add answers</h2>
+   <form id="pasteForm" class="stack">
+    <div><label for="paste">Paste the guests' WhatsApp messages here. You can paste lots at once.</label>
+    <textarea id="paste" placeholder="Pizzas & Pyjamas buddy quiz: Tina, code ABCD-EFGH-JKMNP, id abcd2345"></textarea></div>
+    <button class="green">Save these answers</button>
+   </form>
+   <button class="primary wide" data-act="hostQuiz" style="margin-top:14px">Do the quiz on this phone</button>
+   <p class="note" style="margin-top:8px">Hand your phone to anyone who cannot use the link, or take it yourself.</p>
+   <form id="codeForm" class="stack" style="margin-top:12px">
+    <div class="row"><div style="flex:1 1 130px"><label for="cName">Name</label><input id="cName" maxlength="30"></div>
+    <div style="flex:2 1 170px"><label for="cCode">Their code</label><input id="cCode" maxlength="20" autocapitalize="characters"></div></div>
+    <button>Add from a code</button>
+   </form>
+  </section>
+ </div>
+ <section class="card">
+  <h2>How the matching works</h2>
+  <p>Each match score is 60% shared answers and 40% similar personality. It is a friendship match, not a dating one.</p>
+  <details><summary>The science behind it</summary><ul>
+   <li>People like others who share their attitudes and values. A review of 313 studies found this is one of the strongest predictors of liking (Montoya, Horton and Kirchner, 2008).</li>
+   <li>Friends are most alike on the things that matter most to them (Bahns and others, 2016), so the 3 starred answers count 5 times more. Like OkCupid, each person's weighted agreement is combined with a geometric mean, so a match has to work for both people.</li>
+   <li>Personality is the Ten-Item Personality Inventory, a validated one-minute Big Five test (Gosling, Rentfrow and Swann, 2003). Being similar on extraversion and agreeableness matters most when new friendships form (Selfhout and others, 2010), so those two count 1.5 times more.</li>
+   <li>The most compatible pair is matched first, then the next, so nobody would rather swap with someone who would also rather swap. Dating apps like Hinge use the same stable-matching idea. An odd person out joins their best-fit pair.</li>
+   <li>No quiz can predict chemistry between two people before they meet (Joel, Eastwick and Finkel, 2017). Feeling alike matters more than being alike, so each pair sees what they have in common, plus questions that get a little more personal as they go, like the Fast Friends method (Aron and others, 1997).</li>
+  </ul></details>
+ </section>
+ <section class="card">
+  <h2>Start over</h2>
+  <div class="row"><button data-act="redo" ${groups.length?'':'disabled'}>${redoArmed?'Tap again to clear all buddies':'Clear all buddies'}</button>
+  <button data-act="hideHost" class="link">Preview the guest quiz</button></div>
+ </section>`;
+}
+function vReveal(){
+ const groups=cleanGroups(cfg.groups);
+ return `<button class="close" data-act="hide">Close</button><div class="stripes"></div><main>${BOW}<h1>Meet your pizza buddy</h1>
+ <p class="lead">${esc(BLURB)}</p>
+ <div class="groups">${groups.map((gr,gi)=>groupCard(gr,gi,true)).join('')}</div></main><div class="stripes"></div>`;
+}
+
+// ---------- render + events ----------
+const hostMode=()=>owner&&!hostHidden&&!onHost;
+function render(){
+ const focusId=document.activeElement&&document.activeElement.id;
+ document.body.classList.toggle('host',hostMode());
+ if(hostMode()){
+  if(focusId&&/^(cName|cCode|paste)$/.test(focusId))return; // do not rebuild a field someone is typing in
+  app.innerHTML=vHost();
+  if(!rv.hidden)rv.innerHTML=vReveal();
+  return;
+ }
+ const s=quiz();
+ if(onHost&&s.step==='added'){app.innerHTML=vHostAdded(s);return}
+ if(s.step==='name'&&focusId==='nm')return;
+ app.innerHTML={tipi:vTipi,q:vQ,stars:vStars,saving:vSaving,waiting:vWaiting,code:vCode}[s.step]?.()??vName();
+}
+app.addEventListener('submit',e=>{
+ e.preventDefault(); const f=e.target;
+ if(f.id==='nameForm'){const s=quiz();s.name=f.nm.value.trim().slice(0,30);if(!s.name)return;s.step='tipi';s.i=0;keep();document.activeElement.blur();render();scrollTo(0,0)}
+ if(f.id==='apartForm'){const a=f.ap1.value,b=f.ap2.value;if(!a||!b||a===b){hostNote='Pick two different people.';render();return}
+  if(!cfg.apart.some(x=>pairKey(x[0],x[1])===pairKey(a,b)))cfg.apart=[...cfg.apart,[a,b]];
+  const split=cleanGroups(cfg.groups).filter(gr=>gr.includes(a)&&gr.includes(b));
+  hostNote=split.length?'Saved. They are in the same group now: unpair them and matchmake again to split them.':'Saved. They will not be matched together.';
+  saveCfg(cleanGroups(cfg.groups),cfg.apart);render()}
+ if(f.id==='pasteForm'){
+  const re=/quiz:\s*([^\n,]{1,40}?)\s*,\s*code\s*([0-9A-Za-z]{4}-?[0-9A-Za-z]{4}-?[0-9A-Za-z]{5})(?:\s*,\s*id\s*([a-z0-9]{6,24}))?/gi;let m,n=0,bad=0;const seen=new Set();
+  while((m=re.exec(f.paste.value))){const d=decode(m[2]);if(!d){bad++;continue}const nm=m[1].trim();if(seen.has(nm.toLowerCase()))continue;seen.add(nm.toLowerCase());hostAddAnswer({name:nm,...d,tok:m[3]||''},'whatsapp');n++}
+  hostNote=n||bad?[n&&`Saved ${n} ${n===1?'person':'people'}.`,bad&&`${bad} code${bad>1?'s':''} did not work. Check for typos.`].filter(Boolean).join(' '):'No quiz messages found in that text.';
+  if(n)f.paste.value='';document.activeElement.blur();render()}
+ if(f.id==='codeForm'){const nm=f.cName.value.trim().slice(0,30),d=decode(f.cCode.value);
+  if(!nm){hostNote='Add their name.';}else if(!d){hostNote='That code did not work. Check it for typos.';}
+  else{hostAddAnswer({name:nm,...d},'code');hostNote=`Added ${nm}.`;f.cName.value='';f.cCode.value=''}
+  document.activeElement.blur();render()}
+});
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]'); if(!b)return;
+ const act=b.dataset.act, s=quiz();
+ if(act==='tipi'){s.tipi[s.i]=+b.dataset.v;if(s.i<NT-1)s.i++;else{s.step='q';s.i=0}keep();render()}
+ else if(act==='pick'){s.ans[s.i]=+b.dataset.v;if(s.i<NQ-1)s.i++;else s.step='stars';keep();render();if(s.step==='stars')scrollTo(0,0)}
+ else if(act==='back'){
+  if(s.step==='stars'){s.step='q';s.i=NQ-1}
+  else if(s.step==='q'){if(s.i>0)s.i--;else{s.step='tipi';s.i=NT-1}}
+  else if(s.step==='tipi'){if(s.i>0)s.i--;else s.step='name'}
+  keep();render()}
+ else if(act==='star'){const i=+b.dataset.v,k=s.stars.indexOf(i);if(k>=0)s.stars.splice(k,1);else if(s.stars.length<MAXSTARS)s.stars.push(i);keep();render()}
+ else if(act==='finish'){
+  if(onHost){hostAddAnswer(onHost,'host phone');onHost.step='added';render();scrollTo(0,0)}
+  else{saveGuest();scrollTo(0,0)}}
+ else if(act==='retrySave')saveGuest();
+ else if(act==='copy'){const m=msgFor(g),out=document.getElementById('copyMsg');
+  navigator.clipboard.writeText(m).then(()=>{out.textContent='Copied. Paste it into a message to Narayani.'},()=>{out.textContent=m})}
+ else if(act==='restart'){g={...fresh(),name:g.name};keep();render()}
+ else if(act==='hostQuiz'){onHost=fresh();render();scrollTo(0,0)}
+ else if(act==='cancelHostQuiz'){onHost=null;render()}
+ else if(act==='hideHost'){hostHidden=true;render();scrollTo(0,0)}
+ else if(act==='showHost'){hostHidden=false;render();scrollTo(0,0)}
+ else if(act==='match'){doMatchmake()}
+ else if(act==='unpair'){const gs=cleanGroups(cfg.groups),gr=gs.splice(+b.dataset.g,1)[0]||[];cfg.groups=gs;saveCfg(gs,cfg.apart);clearBuddies(gr);hostNote='Unpaired. Press Go ahead and matchmake to pair them again.';render()}
+ else if(act==='unapart'){cfg.apart=cfg.apart.filter((_,i)=>i!==+b.dataset.i);saveCfg(cleanGroups(cfg.groups),cfg.apart);render()}
+ else if(act==='del'){const id=b.dataset.id;const gs=cleanGroups(cfg.groups);const gr=gs.find(x=>x.includes(id));
+  const ng=gs.map(x=>x.filter(y=>y!==id)).filter(x=>x.length>1);
+  if(gr){const rest=gr.filter(y=>y!==id);if(rest.length<2)clearBuddies(rest);else pushBuddies([rest],new Set(rest))}
+  clearBuddies([id]);cfg.removed=[...cfg.removed,id];saveCfg(ng,cfg.apart.filter(x=>!x.includes(id)));rebuild();render()}
+ else if(act==='resend'){const gs=cleanGroups(cfg.groups);sendFails=0;hostNote='Sent to everyone with a buddy again.';pushBuddies(gs,new Set(gs.flat()));render()}
+ else if(act==='show'){rv.innerHTML=vReveal();rv.hidden=false;rv.scrollTop=0;rv.querySelector('.close').focus()}
+ else if(act==='redo'){
+  if(!redoArmed){redoArmed=true;render();setTimeout(()=>{redoArmed=false;render()},4000)}
+  else{const all=cleanGroups(cfg.groups).flat();cfg.groups=[];redoArmed=false;saveCfg([],cfg.apart);clearBuddies(all);hostNote='All buddies cleared. Answers are kept.';render()}}
+});
+rv.addEventListener('click',e=>{if(e.target.closest('[data-act="hide"]')){rv.hidden=true;rv.innerHTML=''}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!rv.hidden){rv.hidden=true;rv.innerHTML=''}});
+
+render();
+loadHostKey().then(ok=>{
+ owner=ok;
+ if(owner){startHost();render();return}
+ if(g.step==='waiting'||g.step==='code')watchMine();
+ if(g.step==='saving')saveGuest();
+});
+}
+</script>
+</body>
+</html>
