@@ -246,9 +246,11 @@ function listen(topic,onMsg){
 // ---------- host key ----------
 // The host link ends in #host=<secret>. It is stored on that device and never sent anywhere.
 const HKEY='pp-buddy-host-key';
+const IS_DASH=/\/dashboard\/?$/.test(location.pathname);
 let owner=false;
 async function loadHostKey(){
- const m=location.hash.match(/host=([A-Za-z0-9_-]{40,50})/);
+ if(!IS_DASH)return false;
+ const m=location.hash.match(/(?:host|key)=([A-Za-z0-9_-]{40,50})/);
  const d=m?m[1]:load(HKEY,null);
  if(!d)return false;
  try{
@@ -256,7 +258,6 @@ async function loadHostKey(){
   const t=await unseal(await seal({ok:1}));if(!t.ok)throw new Error('wrong key');
   cfgKey=await S.importKey('raw',await S.digest('SHA-256',te.encode('pp-cfg:'+d)),'AES-GCM',false,['encrypt','decrypt']);
   save(HKEY,d);
-  if(m)history.replaceState(null,'',location.pathname+location.search);
   return true;
  }catch(e){hostPriv=null;cfgKey=null;return false}
 }
@@ -278,8 +279,8 @@ function vName(){
   <button class="primary wide">Start</button>
  </form>
  <p class="note" style="margin-top:14px">Takes 2 minutes. No wrong answers. Only Narayani sees what you pick.</p>
- ${onHost?'<p><button class="link" data-act="cancelHostQuiz">Back to the host view</button></p>':''}
- ${owner&&hostHidden?'<p><button class="link" data-act="showHost">Back to the host view</button></p>':''}`;
+ ${onHost?'<p><button class="link" data-act="cancelHostQuiz">Back to the dashboard</button></p>':''}
+ ${owner&&hostHidden?'<p><button class="link" data-act="showHost">Back to the dashboard</button></p>':''}`;
 }
 const prog=n=>`<div class="progress"><i style="width:${n/STEPS*100}%"></i></div>`;
 const backLink='<p style="margin-top:18px"><button class="link" data-act="back">Back</button></p>';
@@ -348,8 +349,8 @@ function vCode(){
 }
 function vHostAdded(s){
  return `${BOW}<h1>Saved ${esc(s.name)}!</h1>
- <p>Hand the phone to the next person, or go back to the host view.</p>
- <div class="stack"><button class="primary" data-act="hostQuiz">Next person</button><button data-act="cancelHostQuiz">Back to the host view</button></div>`;
+ <p>Hand the phone to the next person, or go back to the dashboard.</p>
+ <div class="stack"><button class="primary" data-act="hostQuiz">Next person</button><button data-act="cancelHostQuiz">Back to the dashboard</button></div>`;
 }
 // the guest's own private channel: the host sends their buddy here
 let mine=null, mineAt=0;
@@ -449,8 +450,8 @@ function groupCard(gr,gi,big){
 function vHost(){
  const groups=cleanGroups(cfg.groups), inG=new Set(groups.flat()), w=people.filter(p=>!inG.has(p.id));
  const opts=people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
- return `<h1>Pizza buddy host view</h1>
- <p class="note">Only you see this host view and everyone's answers. Keep your host link to yourself. Guests who scan the QR code see the quiz.</p>
+ return `<h1>Pizza buddy dashboard</h1>
+ <p class="note">Only you see this dashboard and everyone's answers. Keep this link to yourself. Guests who scan the QR code see the quiz.</p>
  ${relayUp===null?'<p>Connecting…</p>':relayUp===false?'<p class="msg">Cannot reach the internet right now. Answers already on this device are safe.</p>':''}
  <div class="tally"><span><b>${people.length}</b>answered</span><span><b>${groups.length}</b>buddy groups</span><span><b>${w.length}</b>waiting</span></div>
  <div class="row" style="margin-bottom:8px">
@@ -592,9 +593,11 @@ rv.addEventListener('click',e=>{if(e.target.closest('[data-act="hide"]')){rv.hid
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!rv.hidden){rv.hidden=true;rv.innerHTML=''}});
 
 render();
+if(IS_DASH){document.title='Pizza buddy dashboard';app.innerHTML='<h1>Pizza buddy dashboard</h1><p>Unlocking…</p>'}
 loadHostKey().then(ok=>{
  owner=ok;
  if(owner){startHost();render();return}
+ if(IS_DASH){app.innerHTML=`${BOW}<h1>Dashboard locked</h1><p>This link is missing its secret key. Open the full dashboard link Narayani saved.</p><p><a class="btn primary" href="../">Go to the pizza buddy quiz</a></p>`;return}
  if(g.step==='waiting'||g.step==='code')watchMine();
  if(g.step==='saving')saveGuest();
 });
