@@ -54,7 +54,7 @@ label{display:block;margin:0 0 6px}
 .code{font-family:'Caveat Brush',cursive;font-size:clamp(34px,10vw,52px);letter-spacing:.06em;color:var(--red);text-align:center;line-height:1.1;margin:4px 0 8px;overflow-wrap:anywhere}
 .stack{display:grid;gap:14px}
 .link{background:none;border:0;color:var(--green);text-decoration:underline;min-height:44px;padding:0 4px;font-size:18px;border-radius:8px}
-.msg{font-size:17px;color:var(--green);min-height:1.4em;margin:6px 0 0}
+.msg{font-size:17px;color:var(--green);min-height:1.4em;margin:10px 0 34px}
 .host main{max-width:1100px}
 .tally{display:flex;gap:22px;flex-wrap:wrap;font-size:20px;margin:0 0 18px}
 .tally b{font-family:'Caveat Brush',cursive;font-size:42px;color:var(--red);font-weight:400;margin-right:6px}
@@ -71,7 +71,9 @@ label{display:block;margin:0 0 6px}
 section{margin:0 0 30px}
 details{margin-top:10px}summary{cursor:pointer;color:var(--green);min-height:44px;display:flex;align-items:center}
 details ul{padding-left:20px;font-size:17px}
-.reveal{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
+.reveal{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;display:flex;flex-direction:column}
+.reveal>main{flex:1 0 auto;width:100%}
+.reveal[hidden]{display:none}
 .reveal main{max-width:1500px}
 .reveal .groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),430px));justify-content:center;gap:22px}
 .reveal h1{font-size:clamp(48px,7vw,84px);text-align:center}
@@ -120,6 +122,37 @@ button:active:not(:disabled),.btn:active{transform:scale(.97)}
 .reveal.play h1,.reveal.play .lead{animation:rise 520ms var(--ease-out) 260ms both}
 .reveal{animation:fadeonly 220ms ease both}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+/* ---------- calm layout ---------- */
+.center{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1.center{margin-bottom:12px}
+.lede{font-size:20px;line-height:1.45;text-align:center;max-width:34ch;margin:0 auto 26px;color:var(--ink);text-wrap:pretty}
+.fine{font-size:16px;color:var(--green);text-align:center;margin:14px 0 0}
+.ask{margin:0 0 6px;color:var(--green)}
+.link.quiet{font-size:16px;opacity:.8}
+input::placeholder{color:light-dark(#7c8f80,#9fb5a5)}
+#nm{text-align:center;font-size:22px}
+.progrow .pmeta b small{font-family:'Patrick Hand',sans-serif;font-size:17px;color:var(--green);margin-left:1px}
+.live{display:block;text-align:center}
+.live i{display:inline-block;vertical-align:middle;margin:0 8px 3px 0}
+.buddy .card{background:none;border:0;box-shadow:none;padding:0;text-align:center}
+.buddy .pct{font-size:40px;margin:0 0 10px}
+.why{list-style:none;padding:0;margin:0 0 6px}
+.why li{margin:0 0 4px}
+.talk{margin:20px auto 0;max-width:30ch;font-size:21px;line-height:1.35;text-wrap:balance}
+.talk span{display:block;font-family:'Caveat Brush',cursive;font-size:24px;color:var(--red);margin-bottom:2px}
+.group .why{font-size:17px;color:var(--ink)}
+.group .pct{margin-bottom:8px}
+.reveal .group{text-align:center;padding:26px 22px}
+.reveal .group .why{font-size:21px}
+.reveal h1{margin-bottom:28px}
+.tools{margin-top:26px;border-top:2px solid var(--soft)}
+.tools details{border-bottom:2px solid var(--soft);margin:0;padding:2px 0}
+.tools summary{font-family:'Caveat Brush',cursive;font-size:26px;color:var(--red);min-height:56px;list-style:none;justify-content:space-between}
+.tools summary::-webkit-details-marker{display:none}
+.tools summary::after{content:"";width:12px;height:12px;border-right:3px solid var(--green);border-bottom:3px solid var(--green);transform:rotate(45deg) translateY(-3px);transition:transform 200ms var(--ease-out)}
+.tools details[open] summary::after{transform:rotate(225deg) translateY(-3px)}
+.tools details>:not(summary){margin-bottom:18px}
 /* ---------- v3: pizza world ---------- */
 body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .23 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .card{box-shadow:0 1px 0 var(--soft),0 18px 34px -22px rgba(30,58,38,.5)}
@@ -393,23 +426,22 @@ const keep=()=>{if(!onHost)save(GK,g)};
 
 function vName(){
  const s=quiz();
- return `<div class="hero">${pizzaSVG(STEPS,'',true)}${BOW}</div><h1>Find your pizza buddy</h1>
- <p class="quote">${esc(BLURB)}</p>
- <p>Answer a few quick questions and we will find the person you are most likely to vibe with. ${esc(NOT_DATING)}</p>
+ return `<div class="hero">${pizzaSVG(STEPS,'',true)}${BOW}</div><h1 class="center">Find your pizza buddy</h1>
+ <p class="lede">${esc(BLURB)} ${esc(NOT_DATING)}</p>
  <form id="nameForm" class="stack">
-  <div><label for="nm">Your name</label><input id="nm" name="nm" autocomplete="given-name" maxlength="30" required value="${esc(s.name)}"></div>
+  <div><label for="nm" class="sr">Your name</label><input id="nm" name="nm" autocomplete="given-name" maxlength="30" required placeholder="Your name" value="${esc(s.name)}"></div>
   <button class="primary wide">Start</button>
  </form>
- <p class="note" style="margin-top:14px">Takes 2 minutes. No wrong answers. Only Narayani sees what you pick.</p>
- ${onHost?'<p><button class="link" data-act="cancelHostQuiz">Back to the dashboard</button></p>':''}
- ${owner&&hostHidden?'<p><button class="link" data-act="showHost">Back to the dashboard</button></p>':''}`;
+ <p class="fine">Takes 2 minutes. Only Narayani sees your answers.</p>
+ ${onHost?'<p class="center"><button class="link" data-act="cancelHostQuiz">Back to the dashboard</button></p>':''}
+ ${owner&&hostHidden?'<p class="center"><button class="link" data-act="showHost">Back to the dashboard</button></p>':''}`;
 }
-const prog=n=>`<div class="progrow" role="progressbar" aria-valuemin="0" aria-valuemax="${STEPS}" aria-valuenow="${n+1}" data-n="${n}">${pizzaSVG(n)}<span class="pmeta"><b>${n+1} of ${STEPS}</b>Every answer adds a topping</span></div>`;
+const prog=n=>`<div class="progrow" role="progressbar" aria-valuemin="0" aria-valuemax="${STEPS}" aria-valuenow="${n+1}" data-n="${n}">${pizzaSVG(n)}<span class="pmeta"><b>${n+1}<small>/${STEPS}</small></b></span></div>`;
 const backLink='<p style="margin-top:18px"><button class="link" data-act="back">Back</button></p>';
 function vTipi(){
  const s=quiz(), v=s.tipi[s.i];
  return `${prog(s.i)}
- <p style="margin:0 0 4px">I see myself as:</p>
+ <p class="ask">I see myself as</p>
  <h2 class="q">${esc(TIPI[s.i][0])}</h2>
  <div class="scale" role="group" aria-label="1 means not me at all, 7 means so me">${[1,2,3,4,5,6,7].map(k=>`<button data-act="tipi" data-v="${k}" class="${v===k?'on':''}">${k}</button>`).join('')}</div>
  <div class="ends"><span>Not me at all</span><span>So me</span></div>
@@ -418,7 +450,6 @@ function vTipi(){
 function vQ(){
  const s=quiz(), q=QS[s.i], a=s.ans[s.i];
  return `${prog(NT+s.i)}
- <p style="margin:0 0 4px">This or that?</p>
  <h2 class="q">${esc(q[0])}</h2>
  <div class="opts">
   <button data-act="pick" data-v="0" class="${a===0?'on':''}">${esc(q[1])}</button>
@@ -429,14 +460,13 @@ function vQ(){
 function vStars(){
  const s=quiz();
  return `${prog(STEPS-1)}
- <h2 class="q">Which answers matter most to you?</h2>
- <p>Pick up to ${MAXSTARS}. These count extra when we find your buddy. You can skip this.</p>
+ <h2 class="q">Which ones matter most to you?</h2>
+ <p class="ask">Pick up to ${MAXSTARS}, or skip.</p>
  <div class="picks">${QS.map((q,i)=>`<button data-act="star" data-v="${i}" class="${s.stars.includes(i)?'on':''}" aria-pressed="${s.stars.includes(i)}">${esc(q[0].split(/[:?]/)[0])}: ${esc(q[1+s.ans[i]])}</button>`).join('')}</div>
- <p class="note" style="margin-top:10px">${s.stars.length} of ${MAXSTARS} picked</p>
- <button class="primary wide" data-act="finish" style="margin-top:6px">Done</button>
+ <button class="primary wide" data-act="finish" style="margin-top:18px">${s.stars.length?`Done (${s.stars.length} of ${MAXSTARS})`:'Done'}</button>
  ${backLink}`;
 }
-function vSaving(){return `<div class="oven">${pizzaSVG(STEPS,'spin')}</div><h1>Sending…</h1><p>One moment.</p>`}
+function vSaving(){return `<div class="oven">${pizzaSVG(STEPS,'spin')}</div><h1 class="center">Sending…</h1>`}
 function lettersOf(text){
  let i=0;const out=[];
  for(const w of String(text).split(' ')){
@@ -450,10 +480,10 @@ function vBuddy(b){
   <div class="box3d" aria-hidden="true">${STEAM}<div class="box-base">${pizzaSVG(STEPS)}</div><div class="box-lid"><div class="lid-front">${BOW}Pizzas &amp; Pyjamas<small>Special delivery</small></div><div class="lid-back"></div></div></div>
   <h1><span class="pre">Your pizza buddy is</span><span class="nm" aria-label="${esc(andList(b.names))}">${L.html}</span></h1>
   <div class="card"><p class="pct" data-to="${esc(b.pct)}">${esc(b.pct)}% match</p>
-  <ul>${(b.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
-  <p class="lbl note" style="margin:8px 0 2px">Talk about</p><ul>${(b.talk||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
-  <p class="quote">${esc(BLURB)}</p></div>`;
+  <ul class="why">${(b.why||[]).slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+  ${pickTalk(b)?`<p class="talk"><span>Ask them</span>${esc(pickTalk(b))}</p>`:''}</div></div>`;
 }
+const pickTalk=b=>{const t=b.talk||[];return t.find(x=>/^Settle this/.test(x))||t[0]||''};
 // ---------- the pizza ----------
 const PZ=Array.from({length:STEPS},(_,i)=>{const a=i*2.39996+0.5,r=16+54*Math.sqrt((i+0.6)/STEPS);return[100+r*Math.cos(a),100+r*Math.sin(a),Math.round(a*57.3)%360]});
 const CHEESE=(()=>{let d='';for(let k=0;k<=72;k++){const t=k/72*Math.PI*2,r=73+3.6*Math.sin(t*7)+2.2*Math.sin(t*13+1);d+=(k?'L':'M')+(100+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1)}return d+'Z'})();
@@ -481,11 +511,9 @@ const STEAM='<svg class="steam" viewBox="0 0 100 70" aria-hidden="true"><path d=
 const okBuddy=b=>b&&Array.isArray(b.names)&&b.names.length;
 function vWaiting(){
  if(okBuddy(mine))return vBuddy(mine);
- return `<div class="oven">${STEAM}${pizzaSVG(STEPS)}</div><h1>You are in, ${esc(g.name)}!</h1>
- <p>Your pizza is built and your answers are with Narayani. When she hits matchmake, your pizza buddy pops up right here.</p>
- <p class="quote">${esc(BLURB)}</p>
- <p class="live"><i></i>${relayUp===false?'Waiting for the internet to come back…':'Keep this page open, or come back to it later on this phone.'}</p>
- <p><button class="link" data-act="restart">Redo the quiz</button></p>`;
+ return `<div class="oven">${STEAM}${pizzaSVG(STEPS)}</div><h1 class="center">You are in, ${esc(g.name)}!</h1>
+ <p class="lede live"><i></i>${relayUp===false?'Waiting for the internet to come back…':'Your buddy pops up right here when Narayani hits matchmake. Keep this page open.'}</p>
+ <p class="center"><button class="link quiet" data-act="restart">Redo the quiz</button></p>`;
 }
 function vCode(){
  if(okBuddy(mine))return vBuddy(mine);
@@ -606,46 +634,36 @@ function groupCard(gr,gi,big){
  if(!big&&hostDealt)hostDealt.add(gk);
  const inf=groupInfo(ps), title=andList(ps.map(p=>esc(p.name))).replace(/ and ([^,]*)$/,' &amp; $1');
  const html=`<div class="card group${anim}"><h3>${title}</h3><p class="pct">${inf.pct}% match</p>
-  <ul>${inf.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
-  <p class="lbl">Talk about</p><ul>${inf.talk.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
-  ${big?'':`<button class="small" data-act="unpair" data-g="${gi}">Unpair</button>`}</div>`;
+  <ul class="why">${inf.why.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+  ${big?'':`<button class="link quiet" data-act="unpair" data-g="${gi}">Unpair</button>`}</div>`;
  return wrapD>=0?`<div class="flipwrap" style="--d:${wrapD}ms"><div class="cardback" aria-hidden="true">P&amp;P</div>${html}</div>`:html;
 }
 function vHost(){
  const groups=cleanGroups(cfg.groups), inG=new Set(groups.flat()), w=people.filter(p=>!inG.has(p.id));
  const opts=people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
  return `<h1>Pizza buddy dashboard</h1>
- <p class="note">Only you see this dashboard and everyone's answers. Keep this link to yourself. Guests who scan the QR code see the quiz.</p>
  ${relayUp===null?'<p>Connecting…</p>':relayUp===false?'<p class="msg">Cannot reach the internet right now. Answers already on this device are safe.</p>':''}
  <div class="tally"><span><b>${people.length}</b>answered</span><span><b>${groups.length}</b>buddy groups</span><span><b>${w.length}</b>waiting</span></div>
  <div class="row" style="margin-bottom:8px">
   <button class="primary big" data-act="match" ${w.length&&people.length>1?'':'disabled'}>Go ahead and matchmake</button>
   <button class="green" data-act="show" ${groups.length?'':'disabled'}>Show on big screen</button>
-  <button class="link" data-act="resend" ${groups.length?'':'disabled'}>Send buddies to phones again</button>
- </div>
- <p class="msg" aria-live="polite">${esc(hostNote)}</p>
- <p class="note">Everyone's buddy pops up on their own phone the moment you press it. Matchmaking pairs only the people who are waiting. Buddies you already matched stay together, so late arrivals are easy.</p>
+  </div>
+ <p class="msg" aria-live="polite">${esc(hostNote)||'Buddies pop up on everyone&rsquo;s phone the moment you press it.'}</p>
+ ${groups.length?`<section><h2>Buddies</h2><div class="groups">${groups.map((gr,gi)=>groupCard(gr,gi,false)).join('')}</div></section>`:''}
  <section>
-  <h2>Buddies</h2>
-  ${groups.length?`<div class="groups">${groups.map((gr,gi)=>groupCard(gr,gi,false)).join('')}</div>`:'<p class="note">No buddies yet. Once people have answered, press Go ahead and matchmake.</p>'}
- </section>
- <div class="cols">
-  <section class="card">
    <h2>Who has answered</h2>
    ${people.length?`<ul class="people">${people.map(p=>`<li class="${seenPeople&&!seenPeople.has(p.id)?'pop':''}"><span>${esc(p.name)}</span><span class="row"><span class="tag ${inG.has(p.id)?'':'wait'}">${inG.has(p.id)?'matched':'waiting'}</span><button class="link" data-act="del" data-id="${esc(p.id)}">Remove</button></span></li>`).join('')}</ul>`:'<p class="note">Nobody yet. Answers show up here live.</p>'}
-   <p class="note" style="margin-top:10px">Answers wait online for 12 hours. If people answer early, open this page at least once in that time so they get saved on this device.</p>
   </section>
-  <section class="card">
-   <h2>Keep apart</h2>
+ <div class="tools">
+  <details data-k="apart"${openTools.has('apart')?' open':''}><summary>Keep two people apart</summary>
    <p>People who already know each other well, like couples or siblings, so they meet someone new.</p>
    <form id="apartForm" class="stack">
     <div class="row"><div style="flex:1 1 130px"><label for="ap1">Person</label><select id="ap1">${opts}</select></div><div style="flex:1 1 130px"><label for="ap2">and</label><select id="ap2">${opts}</select></div></div>
     <button ${people.length>1?'':'disabled'}>Keep these two apart</button>
    </form>
    ${cfg.apart.length?`<ul class="people" style="margin-top:12px">${cfg.apart.map((x,i)=>`<li><span>${esc(byId(x[0])?.name||'Removed')} and ${esc(byId(x[1])?.name||'Removed')}</span><button class="link" data-act="unapart" data-i="${i}">Remove</button></li>`).join('')}</ul>`:''}
-  </section>
-  <section class="card">
-   <h2>Add answers</h2>
+  </details>
+  <details data-k="add"${openTools.has('add')?' open':''}><summary>Add someone by hand</summary>
    <form id="pasteForm" class="stack">
     <div><label for="paste">Paste the guests' WhatsApp messages here. You can paste lots at once.</label>
     <textarea id="paste" placeholder="Pizzas & Pyjamas buddy quiz: Tina, code ABCD-EFGH-JKMNP, id abcd2345"></textarea></div>
@@ -658,30 +676,28 @@ function vHost(){
     <div style="flex:2 1 170px"><label for="cCode">Their code</label><input id="cCode" maxlength="20" autocapitalize="characters"></div></div>
     <button>Add from a code</button>
    </form>
-  </section>
- </div>
- <section class="card">
-  <h2>How the matching works</h2>
+  </details>
+  <details data-k="how"${openTools.has('how')?' open':''}><summary>How the matching works</summary>
   <p>Each match score is 60% shared answers and 40% similar personality. It is a friendship match, not a dating one.</p>
-  <details><summary>The science behind it</summary><ul>
+  <ul>
    <li>People like others who share their attitudes and values. A review of 313 studies found this is one of the strongest predictors of liking (Montoya, Horton and Kirchner, 2008).</li>
    <li>Friends are most alike on the things that matter most to them (Bahns and others, 2016), so the 3 starred answers count 5 times more. Like OkCupid, each person's weighted agreement is combined with a geometric mean, so a match has to work for both people.</li>
    <li>Personality is the Ten-Item Personality Inventory, a validated one-minute Big Five test (Gosling, Rentfrow and Swann, 2003). Being similar on extraversion and agreeableness matters most when new friendships form (Selfhout and others, 2010), so those two count 1.5 times more.</li>
    <li>The most compatible pair is matched first, then the next, so nobody would rather swap with someone who would also rather swap. Dating apps like Hinge use the same stable-matching idea. An odd person out joins their best-fit pair.</li>
    <li>No quiz can predict chemistry between two people before they meet (Joel, Eastwick and Finkel, 2017). Feeling alike matters more than being alike, so each pair sees what they have in common, plus questions that get a little more personal as they go, like the Fast Friends method (Aron and others, 1997).</li>
-  </ul></details>
- </section>
- <section class="card">
-  <h2>Start over</h2>
-  <div class="row"><button data-act="redo" ${groups.length?'':'disabled'}>${redoArmed?'Tap again to clear all buddies':'Clear all buddies'}</button>
+  </ul>
+  <p class="note">Answers wait online for 12 hours. If people answer early, open this page at least once in that time.</p>
+  </details>
+  <details data-k="more"${openTools.has('more')?' open':''}><summary>More</summary>
+  <div class="row"><button data-act="resend" ${groups.length?'':'disabled'}>Send buddies to phones again</button><button data-act="redo" ${groups.length?'':'disabled'}>${redoArmed?'Tap again to clear all buddies':'Clear all buddies'}</button>
   <button data-act="hideHost" class="link">Preview the guest quiz</button></div>
- </section>`;
+  </details>
+ </div>`;
 }
 const dealAt=k=>{let t=900;for(let j=0;j<k;j++)t+=Math.max(160,420*Math.pow(0.86,j));return Math.round(t)};
 function vReveal(){
  const groups=cleanGroups(cfg.groups);bigN=0;
  return `<button class="close" data-act="hide">Close</button><div class="stripes"></div><main>${BOW}<h1>Meet your pizza buddy</h1>
- <p class="lead">${esc(BLURB)}</p>
  <div class="groups">${groups.map((gr,gi)=>groupCard(gr,gi,true)).join('')}</div></main><div class="stripes"></div>`;
 }
 
@@ -777,6 +793,8 @@ app.addEventListener('submit',e=>{
   document.activeElement.blur();render()}
 });
 let tapBusy=false;
+const openTools=new Set();
+app.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(e.target.open)openTools.add(k);else openTools.delete(k)},true);
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'); if(!b)return;
  const act=b.dataset.act, s=quiz();
