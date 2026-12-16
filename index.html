@@ -12,7 +12,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#FBF6EC,#10261A);--ink:light-dark(#1E3A26,#FBF6EC);--green:light-dark(#2F6B3A,#6DB27A);--red:light-dark(#C8102E,#FF6B7D);--card:light-dark(#FFFFFF,#183824);--soft:light-dark(#EFE6D2,#244A31)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 'Patrick Hand',system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 'Patrick Hand',system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+body>main{flex:1;width:100%}
 .stripes{height:22px;background:repeating-linear-gradient(90deg,var(--green) 0 18px,var(--bg) 18px 40px)}
 main{max-width:560px;margin:0 auto;padding:22px 18px 48px}
 h1,h2,h3{font-family:'Caveat Brush','Patrick Hand',cursive;font-weight:400;line-height:1.05;margin:0 0 10px;color:var(--red)}
@@ -34,9 +35,11 @@ label{display:block;margin:0 0 6px}
 .card{background:var(--card);border:2px solid var(--green);border-radius:20px;padding:18px}
 .bow{display:block;margin:0 auto 4px;width:120px;height:auto}
 .note{font-size:17px;color:var(--green)}
-.quote{border-left:4px solid var(--red);padding:2px 0 2px 14px;margin:18px 0}
-.progress{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 20px}
-.progress i{display:block;height:100%;background:var(--red);transition:width .2s}
+.quote{font-family:'Caveat Brush','Patrick Hand',cursive;font-size:27px;line-height:1.15;color:var(--green);margin:14px 0 18px;text-wrap:balance}
+.progrow{display:flex;align-items:center;gap:12px;margin:4px 0 22px;font-size:17px;color:var(--green)}
+.progrow span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress{flex:1;height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.progress i{display:block;height:100%;width:100%;transform-origin:left;background:repeating-linear-gradient(-45deg,var(--red) 0 8px,light-dark(#E04A5F,#FF8C9A) 8px 16px);border-radius:99px}
 .q{font-size:32px;line-height:1.15;margin:0 0 22px}
 .opts{display:grid;gap:12px}
 .opts button{min-height:78px;font-size:25px;border-radius:20px}
@@ -69,13 +72,59 @@ section{margin:0 0 30px}
 details{margin-top:10px}summary{cursor:pointer;color:var(--green);min-height:44px;display:flex;align-items:center}
 details ul{padding-left:20px;font-size:17px}
 .reveal{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
-.reveal main{max-width:1400px}
+.reveal main{max-width:1500px}
+.reveal .groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),430px));justify-content:center;gap:22px}
 .reveal h1{font-size:clamp(48px,7vw,84px);text-align:center}
 .reveal .lead{text-align:center;max-width:760px;margin:0 auto 26px;font-size:22px}
 .reveal .group h3{font-size:46px}
 .reveal .group ul,.reveal .group .lbl{font-size:20px}
 .close{position:fixed;top:30px;right:14px;z-index:6}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- motion ---------- */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--spring:cubic-bezier(0.34,1.56,0.64,1)}
+::selection{background:var(--red);color:#fff}
+button,.btn{transition:transform 140ms var(--ease-out),background-color 160ms ease,border-color 160ms ease,color 160ms ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active:not(:disabled),.btn:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.opts button:hover,.scale button:hover,.picks button:hover{border-color:var(--red)}}
+.bow.draw path{stroke-dasharray:1 1;animation:draw 760ms var(--ease-in-out) both}
+.bow.draw path:nth-child(2){animation-delay:90ms}.bow.draw path:nth-child(3){animation-delay:430ms;animation-duration:420ms}.bow.draw path:nth-child(4){animation-delay:470ms;animation-duration:420ms}
+.bow.draw circle{transform-box:fill-box;transform-origin:center;animation:knot 420ms var(--spring) 620ms both}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes knot{from{opacity:0;transform:scale(.5)}}
+.intro>:not(.bow){animation:rise 460ms var(--ease-out) 380ms both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes fadeonly{from{opacity:0}}
+.live{display:flex;align-items:center;gap:10px;color:var(--green)}
+.live i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--red);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+/* the buddy reveal: the one big moment */
+.buddy{text-align:center}
+.buddy h1{margin:0 0 18px}
+.buddy .pre{display:block;font-family:'Patrick Hand',sans-serif;font-size:24px;color:var(--green);margin-bottom:6px}
+.buddy .nm{display:block;font-size:clamp(58px,17vw,104px);line-height:.95;text-wrap:balance}
+.buddy .w{display:inline-block;white-space:nowrap}
+.buddy .l{display:inline-block}
+.buddy .card{text-align:left}
+.buddy .pct{font-variant-numeric:tabular-nums}
+.buddy.play .bow{animation:bowpop 640ms var(--spring) both}
+@keyframes bowpop{from{opacity:0;transform:scale(.62) rotate(-16deg)}}
+.buddy.play .pre{animation:rise 380ms var(--ease-out) 180ms both}
+.buddy.play .l{animation:drop 560ms var(--spring) var(--d) both}
+@keyframes drop{from{opacity:0;transform:translateY(-.6em) rotate(var(--r)) scale(.95)}}
+.buddy.play .card{animation:lift 560ms var(--ease-out) var(--cd) both}
+.buddy.play .quote{animation:fadeonly 500ms ease calc(var(--cd) + 200ms) both}
+@keyframes lift{from{opacity:0;transform:translateY(22px) scale(.98)}}
+/* cards dealt onto the big screen and the dashboard */
+.deal{animation:deal 640ms var(--spring) var(--d,0ms) both}
+@keyframes deal{from{opacity:0;transform:translateY(46px) rotate(var(--r,-3deg)) scale(.94)}}
+.fresh{animation:deal 420ms var(--spring) var(--d,0ms) both}
+.reveal.play h1,.reveal.play .lead{animation:rise 520ms var(--ease-out) 260ms both}
+.reveal{animation:fadeonly 220ms ease both}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+@media(prefers-reduced-motion:reduce){
+ *{transition-duration:0ms!important}
+ .bow.draw path,.bow.draw circle,.intro>:not(.bow),.buddy.play .bow,.buddy.play .pre,.buddy.play .l,.buddy.play .card,.buddy.play .quote,.deal,.fresh,.reveal.play h1,.reveal.play .lead{animation:fadeonly 300ms ease 0ms both!important}
+ .live i{animation:none}
+}
 </style>
 </head>
 <body>
@@ -113,7 +162,7 @@ const QS=[
 ];
 const DEEP=["What is the best thing that happened to you this year?","What is something you want to do in 2027?","What would make tonight a great night for you?","Who in your life always makes you laugh, and why?","What is something you are weirdly good at?","What is a small thing that makes your day better?"];
 const NT=TIPI.length, NQ=QS.length, MAXSTARS=3, STEPS=NT+NQ+1;
-const BOW='<svg class="bow" viewBox="0 0 240 110" aria-hidden="true"><g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--red)"><path d="M120 48C80 2 10-6 4 28C-2 62 68 68 120 48Z"/><path d="M120 48C160 2 230-6 236 28C242 62 172 68 120 48Z"/><path d="M112 54C94 76 80 92 56 104"/><path d="M128 54C146 76 160 92 184 104"/></g><circle cx="120" cy="49" r="13" style="fill:var(--red)"/></svg>';
+const BOW='<svg class="bow" viewBox="0 0 240 110" aria-hidden="true"><g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--red)"><path pathLength="1" d="M120 48C80 2 10-6 4 28C-2 62 68 68 120 48Z"/><path pathLength="1" d="M120 48C160 2 230-6 236 28C242 62 172 68 120 48Z"/><path pathLength="1" d="M112 54C94 76 80 92 56 104"/><path pathLength="1" d="M128 54C146 76 160 92 184 104"/></g><circle cx="120" cy="49" r="13" style="fill:var(--red)"/></svg>';
 
 // ---------- helpers ----------
 const app=document.getElementById('app'), rv=document.getElementById('reveal');
@@ -282,11 +331,11 @@ function vName(){
  ${onHost?'<p><button class="link" data-act="cancelHostQuiz">Back to the dashboard</button></p>':''}
  ${owner&&hostHidden?'<p><button class="link" data-act="showHost">Back to the dashboard</button></p>':''}`;
 }
-const prog=n=>`<div class="progress"><i style="width:${n/STEPS*100}%"></i></div>`;
+const prog=n=>`<div class="progrow"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${STEPS}" aria-valuenow="${n+1}"><i data-p="${(n+1)/STEPS}" style="transform:scaleX(${(n+1)/STEPS})"></i></div><span>${n+1} of ${STEPS}</span></div>`;
 const backLink='<p style="margin-top:18px"><button class="link" data-act="back">Back</button></p>';
 function vTipi(){
  const s=quiz(), v=s.tipi[s.i];
- return `<p class="kicker">Part 1 of 2: about you · ${s.i+1} of ${NT}</p>${prog(s.i)}
+ return `${prog(s.i)}
  <p style="margin:0 0 4px">I see myself as:</p>
  <h2 class="q">${esc(TIPI[s.i][0])}</h2>
  <div class="scale" role="group" aria-label="1 means not me at all, 7 means so me">${[1,2,3,4,5,6,7].map(k=>`<button data-act="tipi" data-v="${k}" class="${v===k?'on':''}">${k}</button>`).join('')}</div>
@@ -295,7 +344,8 @@ function vTipi(){
 }
 function vQ(){
  const s=quiz(), q=QS[s.i], a=s.ans[s.i];
- return `<p class="kicker">Part 2 of 2: this or that · ${s.i+1} of ${NQ}</p>${prog(NT+s.i)}
+ return `${prog(NT+s.i)}
+ <p style="margin:0 0 4px">This or that?</p>
  <h2 class="q">${esc(q[0])}</h2>
  <div class="opts">
   <button data-act="pick" data-v="0" class="${a===0?'on':''}">${esc(q[1])}</button>
@@ -305,7 +355,7 @@ function vQ(){
 }
 function vStars(){
  const s=quiz();
- return `<p class="kicker">Last step</p>${prog(STEPS-1)}
+ return `${prog(STEPS-1)}
  <h2 class="q">Which answers matter most to you?</h2>
  <p>Pick up to ${MAXSTARS}. These count extra when we find your buddy. You can skip this.</p>
  <div class="picks">${QS.map((q,i)=>`<button data-act="star" data-v="${i}" class="${s.stars.includes(i)?'on':''}" aria-pressed="${s.stars.includes(i)}">${esc(q[0].split(/[:?]/)[0])}: ${esc(q[1+s.ans[i]])}</button>`).join('')}</div>
@@ -314,20 +364,29 @@ function vStars(){
  ${backLink}`;
 }
 function vSaving(){return `${BOW}<h1>Sending…</h1><p>One moment.</p>`}
+function lettersOf(text){
+ let i=0;const out=[];
+ for(const w of String(text).split(' ')){
+  out.push(`<span class="w">${[...w].map(ch=>{const k=i++;const d=Math.round(420+320*(1-Math.pow(0.88,k)));return `<span class="l" style="--d:${d}ms;--r:${(k*37)%17-8}deg">${esc(ch)}</span>`}).join('')}</span>`);
+ }
+ return{html:out.join(' '),last:Math.round(420+320*(1-Math.pow(0.88,Math.max(0,i-1))))};
+}
 function vBuddy(b){
-  return `${BOW}<p class="kicker" style="text-align:center">Matched!</p><h1 style="text-align:center">Your pizza buddy is ${esc(andList(b.names))}</h1>
-  <div class="card"><p class="pct">${esc(b.pct)}% match</p>
+  const L=lettersOf(andList(b.names)), cd=L.last+300;
+  return `<div class="buddy" data-k="${esc(JSON.stringify(b.names))}" style="--cd:${cd}ms" data-land="${L.last+260}">${BOW}
+  <h1><span class="pre">Your pizza buddy is</span><span class="nm" aria-label="${esc(andList(b.names))}">${L.html}</span></h1>
+  <div class="card"><p class="pct" data-to="${esc(b.pct)}">${esc(b.pct)}% match</p>
   <ul>${(b.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
   <p class="lbl note" style="margin:8px 0 2px">Talk about</p><ul>${(b.talk||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
-  <p class="quote">${esc(BLURB)}</p>`;
+  <p class="quote">${esc(BLURB)}</p></div>`;
 }
 const okBuddy=b=>b&&Array.isArray(b.names)&&b.names.length;
 function vWaiting(){
  if(okBuddy(mine))return vBuddy(mine);
  return `${BOW}<h1>You are in, ${esc(g.name)}!</h1>
  <p>Your answers are with Narayani. When she hits matchmake, your pizza buddy pops up right here.</p>
- <p>Keep this page open, or come back to it later on this phone.</p>
- ${relayUp===false?'<p class="msg">Waiting for the internet to come back…</p>':''}
+ <p class="quote">${esc(BLURB)}</p>
+ <p class="live"><i></i>${relayUp===false?'Waiting for the internet to come back…':'Keep this page open, or come back to it later on this phone.'}</p>
  <p><button class="link" data-act="restart">Redo the quiz</button></p>`;
 }
 function vCode(){
@@ -439,10 +498,16 @@ function hostAddAnswer(s,by){
  addSub(sub);rebuild();
  seal(sub).then(t=>post(ANS,t)).catch(()=>{});
 }
+let hostDealt=null, freshN=0, bigN=0, bigPlay=false;
 function groupCard(gr,gi,big){
  const ps=gr.map(byId).filter(Boolean); if(ps.length<2)return '';
+ const gk=[...gr].sort().join('|');
+ let anim='';
+ if(big&&bigPlay){const k=bigN++;anim=` deal" style="--d:${dealAt(k)}ms;--r:${k%2?3:-3}deg`}
+ else if(!big&&hostDealt&&!hostDealt.has(gk)){anim=` fresh" style="--d:${55*freshN++}ms;--r:${freshN%2?2:-2}deg`}
+ if(!big&&hostDealt)hostDealt.add(gk);
  const inf=groupInfo(ps), title=andList(ps.map(p=>esc(p.name))).replace(/ and ([^,]*)$/,' &amp; $1');
- return `<div class="card group"><h3>${title}</h3><p class="pct">${inf.pct}% match</p>
+ return `<div class="card group${anim}"><h3>${title}</h3><p class="pct">${inf.pct}% match</p>
   <ul>${inf.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
   <p class="lbl">Talk about</p><ul>${inf.talk.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
   ${big?'':`<button class="small" data-act="unpair" data-g="${gi}">Unpair</button>`}</div>`;
@@ -513,8 +578,9 @@ function vHost(){
   <button data-act="hideHost" class="link">Preview the guest quiz</button></div>
  </section>`;
 }
+const dealAt=k=>{let t=900;for(let j=0;j<k;j++)t+=Math.max(120,340*Math.pow(0.86,j));return Math.round(t)};
 function vReveal(){
- const groups=cleanGroups(cfg.groups);
+ const groups=cleanGroups(cfg.groups);bigN=0;
  return `<button class="close" data-act="hide">Close</button><div class="stripes"></div><main>${BOW}<h1>Meet your pizza buddy</h1>
  <p class="lead">${esc(BLURB)}</p>
  <div class="groups">${groups.map((gr,gi)=>groupCard(gr,gi,true)).join('')}</div></main><div class="stripes"></div>`;
@@ -527,14 +593,67 @@ function render(){
  document.body.classList.toggle('host',hostMode());
  if(hostMode()){
   if(focusId&&/^(cName|cCode|paste)$/.test(focusId))return; // do not rebuild a field someone is typing in
+  freshN=0;const firstDash=!hostDealt;
   app.innerHTML=vHost();
-  if(!rv.hidden)rv.innerHTML=vReveal();
+  if(firstDash){hostDealt=new Set(cleanGroups(cfg.groups).map(gr=>[...gr].sort().join('|')))}
+  if(!rv.hidden){const k=JSON.stringify(cleanGroups(cfg.groups));if(k!==rvKey){rvKey=k;bigPlay=false;rv.classList.remove('play');rv.innerHTML=vReveal()}}
   return;
  }
  const s=quiz();
  if(onHost&&s.step==='added'){app.innerHTML=vHostAdded(s);return}
  if(s.step==='name'&&focusId==='nm')return;
  app.innerHTML={tipi:vTipi,q:vQ,stars:vStars,saving:vSaving,waiting:vWaiting,code:vCode}[s.step]?.()??vName();
+ motion(s);
+}
+// ---------- motion ----------
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const EASE='cubic-bezier(0.23,1,0.32,1)';
+let lastKey=null,lastPos=0,lastProg=null,playedReveal=null,rvKey='';
+function motion(s){
+ const pos=s.step==='name'?0:s.step==='tipi'?1+s.i:s.step==='q'?1+NT+s.i:s.step==='stars'?1+NT+NQ:s.step==='saving'?2+NT+NQ:3+NT+NQ;
+ const key=(onHost?'h':'g')+s.step+':'+(s.i||0);
+ const bd=app.querySelector('.buddy');
+ if(bd){if(bd.dataset.k!==playedReveal){playedReveal=bd.dataset.k;playReveal(bd)}}
+ else if(lastKey===null&&s.step==='name'){app.querySelector('.bow')?.classList.add('draw');app.classList.add('intro');setTimeout(()=>app.classList.remove('intro'),1200)}
+ else if(lastKey!==null&&key!==lastKey){
+  const dir=pos<lastPos?-1:1;
+  for(const el of app.children){if(el.classList.contains('progrow'))continue;
+   el.animate(RM.matches?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${dir*30}px)`},{opacity:1,transform:'none'}],{duration:RM.matches?180:280,easing:EASE})}
+ }
+ const bar=app.querySelector('.progress i');
+ if(bar){const to=+bar.dataset.p;if(lastProg!==null&&lastProg!==to&&!RM.matches)bar.animate([{transform:`scaleX(${lastProg})`},{transform:`scaleX(${to})`}],{duration:320,easing:EASE});lastProg=to}
+ lastKey=key;lastPos=pos;
+}
+function countUp(el,ms){
+ const to=+el.dataset.to;if(!to||RM.matches)return;const t0=performance.now();
+ (function f(t){const k=Math.min(1,(t-t0)/ms),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=v+'% match';if(k<1)requestAnimationFrame(f)})(t0);
+}
+function playReveal(bd){
+ bd.classList.add('play');
+ const land=+bd.dataset.land||900, cd=parseInt(bd.style.getPropertyValue('--cd'))||1100;
+ const pct=bd.querySelector('.pct');if(pct){pct.textContent='0% match';setTimeout(()=>countUp(pct,900),RM.matches?0:cd)}
+ if(RM.matches)return;
+ setTimeout(()=>{const r=bd.querySelector('.nm').getBoundingClientRect();toppings(r.left+r.width/2,r.top+r.height/2,90);try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate([18,50,30])}catch(e){}},land);
+}
+// a burst of pizza toppings, drawn on a canvas: pepperoni, basil, cheese and tiny candy canes
+function toppings(ox,oy,n){
+ if(RM.matches)return;
+ const c=document.createElement('canvas');c.className='confetti';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+ const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;
+ const x=c.getContext('2d');x.scale(dpr,dpr);
+ const K=['pep','pep','basil','cheese','cane'];
+ const P=Array.from({length:n},(_,i)=>{const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25,v=7+Math.random()*(W>900?15:10);
+  return{x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.3,vr:(Math.random()-.5)*.26,s:(W>900?16:12)+Math.random()*(W>900?14:10),k:K[i%K.length],f:Math.random()*6.3}});
+ const t0=performance.now(),LIFE=2800;
+ const draw=p=>{const s=p.s;
+  if(p.k==='pep'){x.fillStyle='#B3261E';x.beginPath();x.arc(0,0,s/2,0,7);x.fill();x.fillStyle='#8A1C16';for(const [a,b] of [[-.2,-.15],[.18,.05],[-.05,.22]]){x.beginPath();x.arc(a*s,b*s,s*.07,0,7);x.fill()}}
+  else if(p.k==='basil'){x.fillStyle='#3E8E41';x.beginPath();x.ellipse(0,0,s*.6,s*.28,0,0,7);x.fill();x.strokeStyle='#2F6B3A';x.lineWidth=1.2;x.beginPath();x.moveTo(-s*.5,0);x.lineTo(s*.5,0);x.stroke()}
+  else if(p.k==='cheese'){x.fillStyle='#F2B53A';x.beginPath();x.moveTo(-s*.45,s*.32);x.lineTo(s*.45,s*.32);x.lineTo(0,-s*.45);x.closePath();x.fill()}
+  else{x.fillStyle='#FBF6EC';x.fillRect(-s*.6,-s*.16,s*1.2,s*.32);x.fillStyle='#C8102E';for(const o of [-.38,0,.38])x.fillRect(s*o-s*.08,-s*.16,s*.16,s*.32)}};
+ (function f(t){const e=t-t0;x.clearRect(0,0,W,H);
+  for(const p of P){p.vy+=.34;p.vx*=.985;p.vy*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+   x.save();x.globalAlpha=Math.max(0,Math.min(1,(LIFE-e)/700));x.translate(p.x,p.y);x.rotate(p.r);x.scale(Math.cos(p.f+e/180),1);draw(p);x.restore()}
+  if(e<LIFE)requestAnimationFrame(f);else c.remove()})(t0);
 }
 app.addEventListener('submit',e=>{
  e.preventDefault(); const f=e.target;
@@ -584,13 +703,16 @@ app.addEventListener('click',e=>{
   if(gr){const rest=gr.filter(y=>y!==id);if(rest.length<2)clearBuddies(rest);else pushBuddies([rest],new Set(rest))}
   clearBuddies([id]);cfg.removed=[...cfg.removed,id];saveCfg(ng,cfg.apart.filter(x=>!x.includes(id)));rebuild();render()}
  else if(act==='resend'){const gs=cleanGroups(cfg.groups);sendFails=0;hostNote='Sent to everyone with a buddy again.';pushBuddies(gs,new Set(gs.flat()));render()}
- else if(act==='show'){rv.innerHTML=vReveal();rv.hidden=false;rv.scrollTop=0;rv.querySelector('.close').focus()}
+ else if(act==='show'){bigPlay=true;rvKey=JSON.stringify(cleanGroups(cfg.groups));rv.innerHTML=vReveal();rv.hidden=false;rv.scrollTop=0;rv.classList.add('play');rv.querySelector('.bow').classList.add('draw');rv.querySelector('.close').focus({preventScroll:true});
+  const n=rv.querySelectorAll('.group').length;bigPlay=false;
+  setTimeout(()=>{if(!rv.hidden)toppings(innerWidth/2,innerHeight*.45,150)},n?dealAt(n-1)+560:900)}
  else if(act==='redo'){
   if(!redoArmed){redoArmed=true;render();setTimeout(()=>{redoArmed=false;render()},4000)}
   else{const all=cleanGroups(cfg.groups).flat();cfg.groups=[];redoArmed=false;saveCfg([],cfg.apart);clearBuddies(all);hostNote='All buddies cleared. Answers are kept.';render()}}
 });
-rv.addEventListener('click',e=>{if(e.target.closest('[data-act="hide"]')){rv.hidden=true;rv.innerHTML=''}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!rv.hidden){rv.hidden=true;rv.innerHTML=''}});
+const hideRv=()=>{rv.hidden=true;rv.innerHTML='';rv.classList.remove('play');rvKey=''};
+rv.addEventListener('click',e=>{if(e.target.closest('[data-act="hide"]'))hideRv()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!rv.hidden)hideRv()});
 
 render();
 if(IS_DASH){document.title='Pizza buddy dashboard';app.innerHTML='<h1>Pizza buddy dashboard</h1><p>Unlocking…</p>'}
