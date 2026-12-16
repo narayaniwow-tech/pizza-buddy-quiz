@@ -105,9 +105,9 @@ button:active:not(:disabled),.btn:active{transform:scale(.97)}
 .buddy .l{display:inline-block}
 .buddy .card{text-align:left}
 .buddy .pct{font-variant-numeric:tabular-nums}
-.buddy.play .bow{animation:bowpop 640ms var(--spring) both}
+.buddy.play .lid-front .bow{animation:none}
 @keyframes bowpop{from{opacity:0;transform:scale(.62) rotate(-16deg)}}
-.buddy.play .pre{animation:rise 380ms var(--ease-out) 180ms both}
+.buddy.play .pre{animation:rise 420ms var(--ease-out) 1250ms both}
 .buddy.play .l{animation:drop 560ms var(--spring) var(--d) both}
 @keyframes drop{from{opacity:0;transform:translateY(-.6em) rotate(var(--r)) scale(.95)}}
 .buddy.play .card{animation:lift 560ms var(--ease-out) var(--cd) both}
@@ -120,8 +120,81 @@ button:active:not(:disabled),.btn:active{transform:scale(.97)}
 .reveal.play h1,.reveal.play .lead{animation:rise 520ms var(--ease-out) 260ms both}
 .reveal{animation:fadeonly 220ms ease both}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+/* ---------- v3: pizza world ---------- */
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .23 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.card{box-shadow:0 1px 0 var(--soft),0 18px 34px -22px rgba(30,58,38,.5)}
+.pizza{display:block;overflow:visible}
+.pizza .tpi,.pizza .crust,.pizza .sauce,.pizza .cheese{transform-box:fill-box;transform-origin:center}
+/* hero: the pizza builds itself, then the bow ties on */
+.hero{position:relative;width:min(230px,58vw);margin:30px auto 14px}
+.hero .bow{position:absolute;left:50%;top:-11%;width:52%;transform:translateX(-50%) rotate(-6deg);margin:0;filter:drop-shadow(0 3px 2px rgba(30,58,38,.25))}
+.assemble .crust{animation:crustin 620ms var(--spring) both}
+.assemble .crustline{animation:fadeonly 400ms ease 200ms both}
+.assemble .sauce{animation:spread 520ms var(--ease-out) 200ms both}
+.assemble .cheese{animation:melt 620ms var(--ease-out) 420ms both}
+.assemble .tpi{animation:plop 460ms var(--spring) var(--td) both}
+@keyframes crustin{from{opacity:0;transform:scale(.7) rotate(-40deg)}}
+@keyframes spread{from{transform:scale(.18) rotate(-90deg)}}
+@keyframes melt{from{opacity:0;transform:scale(.55)}}
+@keyframes plop{from{opacity:0;transform:translateY(-26px) scale(1.7)}}
+.intro .hero~*{animation:rise 500ms var(--ease-out) 300ms both}
+.hero .bow.draw path{animation-delay:1250ms}.hero .bow.draw path:nth-child(2){animation-delay:1340ms}.hero .bow.draw path:nth-child(3){animation-delay:1680ms}.hero .bow.draw path:nth-child(4){animation-delay:1720ms}.hero .bow.draw circle{animation-delay:1880ms}
+/* progress: a mini pizza that gains a topping per answer */
+.progrow .pizza{width:58px;height:58px;flex:none;filter:drop-shadow(0 4px 4px rgba(30,58,38,.22))}
+.progrow .pmeta{display:grid;line-height:1.15}
+.progrow .pmeta b{font-family:'Caveat Brush',cursive;font-weight:400;font-size:26px;color:var(--red)}
+/* tap: a quick fill from the point of touch before the next question */
+.opts button,.scale button{position:relative;overflow:hidden;isolation:isolate}
+.opts button::after,.scale button::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--green);clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path 240ms var(--ease-out)}
+.opts button.tap::after,.scale button.tap::after{clip-path:circle(160% at var(--x,50%) var(--y,50%))}
+.opts button.tap,.scale button.tap{color:#fff;border-color:var(--green)}
+/* waiting: your finished pizza, warm from the oven */
+.oven{position:relative;width:min(210px,54vw);margin:48px auto 16px}
+.oven::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,rgba(242,181,58,.38),rgba(242,181,58,0));animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55;transform:scale(.94)}}
+.oven .pizza{position:relative}
+.steam{position:absolute;left:18%;right:18%;bottom:62%;height:70%;overflow:visible;pointer-events:none}
+.steam path{fill:none;stroke:light-dark(rgba(30,58,38,.28),rgba(251,246,236,.4));stroke-width:5;stroke-linecap:round;opacity:0;animation:steam 3s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+@keyframes steam{0%{opacity:0;transform:translateY(18px)}35%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.spin{animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* the reveal: a pizza box drops in, wobbles and flips open */
+.box3d{position:relative;width:min(230px,58vw);aspect-ratio:1;margin:64px auto 16px;perspective:700px;perspective-origin:50% 0}
+.box-base{position:absolute;inset:0;border-radius:12px;background:#D9B27C;box-shadow:inset 0 0 0 7px #C69A5F,0 22px 34px -18px rgba(30,58,38,.6);display:grid;place-items:center}
+.box-base .pizza{width:82%}
+.box-lid{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;transform:rotateX(-118deg)}
+.lid-front,.lid-back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lid-front{background:#E6C591;box-shadow:inset 0 0 0 7px #C69A5F;display:grid;place-content:center;justify-items:center;gap:2px;color:var(--red);font-family:'Caveat Brush',cursive;font-size:clamp(24px,7vw,32px);line-height:1;text-align:center}
+.lid-front .bow{width:52%;margin:0 0 4px}
+.lid-front small{font-family:'Patrick Hand',sans-serif;font-size:15px;color:#2F6B3A}
+.lid-back{background:#CDA368;transform:rotateX(180deg);box-shadow:inset 0 0 0 7px #BE9157}
+.box3d .steam{bottom:55%}
+.box3d .steam path{animation:none}
+.buddy.play .box3d{animation:boxdrop 600ms var(--spring) both,wobble 420ms ease-in-out 620ms}
+@keyframes boxdrop{from{opacity:0;transform:translateY(-60px) scale(.9) rotate(-4deg)}}
+@keyframes wobble{25%{transform:rotate(-3.5deg)}50%{transform:rotate(3deg) scale(1.02)}75%{transform:rotate(-1.5deg)}}
+.buddy.play .box-lid{animation:lidopen 820ms cubic-bezier(.3,1.32,.5,1) 1060ms both}
+@keyframes lidopen{from{transform:rotateX(0deg)}}
+.buddy.play .box3d .steam path{animation:steam 2.6s ease-out 1300ms 3}
+.buddy.play .box3d .steam path:nth-child(2){animation-delay:1650ms}.buddy.play .box3d .steam path:nth-child(3){animation-delay:2000ms}
+.buddy.play .l{animation-name:risefrom}
+@keyframes risefrom{from{opacity:0;transform:translateY(.7em) rotate(var(--r)) scale(.9)}}
+/* TV: pairs arrive face down as candy-cane cards, then flip over */
+.reveal .groups{perspective:1600px}
+.flipwrap{position:relative;transform-style:preserve-3d;animation:flipin 1150ms var(--ease-out) var(--d,0ms) both}
+.flipwrap>.group{height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cardback{position:absolute;inset:0;border-radius:20px;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;font-family:'Caveat Brush',cursive;font-size:70px;color:var(--red);background:radial-gradient(circle,var(--bg) 0 26%,transparent 26.5%),repeating-linear-gradient(45deg,var(--red) 0 22px,var(--bg) 22px 44px);border:3px solid var(--red);box-shadow:0 18px 34px -22px rgba(30,58,38,.5)}
+.flipwrap>.cardback{animation:fadeonly 180ms ease var(--d,0ms) both}
+@keyframes flipin{0%{transform:translateY(90px) rotateY(180deg) scale(.8)}52%{transform:translateY(-10px) rotateY(180deg) scale(1.03)}100%{transform:none}}
+/* dashboard: numbers roll, new names pop in */
+.tally b{display:inline-block}
+.people li.pop{animation:popin 420ms var(--spring) both}
+@keyframes popin{from{opacity:0;transform:translateX(-14px) scale(.96)}}
 @media(prefers-reduced-motion:reduce){
  *{transition-duration:0ms!important}
+ .assemble *,.intro .hero~*,.oven::before,.steam path,.spin,.buddy.play .box3d,.buddy.play .box-lid,.flipwrap,.people li.pop{animation:fadeonly 300ms ease 0ms both!important}
+ .steam path{opacity:0!important}
  .bow.draw path,.bow.draw circle,.intro>:not(.bow),.buddy.play .bow,.buddy.play .pre,.buddy.play .l,.buddy.play .card,.buddy.play .quote,.deal,.fresh,.reveal.play h1,.reveal.play .lead{animation:fadeonly 300ms ease 0ms both!important}
  .live i{animation:none}
 }
@@ -320,7 +393,7 @@ const keep=()=>{if(!onHost)save(GK,g)};
 
 function vName(){
  const s=quiz();
- return `${BOW}<h1>Find your pizza buddy</h1>
+ return `<div class="hero">${pizzaSVG(STEPS,'',true)}${BOW}</div><h1>Find your pizza buddy</h1>
  <p class="quote">${esc(BLURB)}</p>
  <p>Answer a few quick questions and we will find the person you are most likely to vibe with. ${esc(NOT_DATING)}</p>
  <form id="nameForm" class="stack">
@@ -331,7 +404,7 @@ function vName(){
  ${onHost?'<p><button class="link" data-act="cancelHostQuiz">Back to the dashboard</button></p>':''}
  ${owner&&hostHidden?'<p><button class="link" data-act="showHost">Back to the dashboard</button></p>':''}`;
 }
-const prog=n=>`<div class="progrow"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${STEPS}" aria-valuenow="${n+1}"><i data-p="${(n+1)/STEPS}" style="transform:scaleX(${(n+1)/STEPS})"></i></div><span>${n+1} of ${STEPS}</span></div>`;
+const prog=n=>`<div class="progrow" role="progressbar" aria-valuemin="0" aria-valuemax="${STEPS}" aria-valuenow="${n+1}" data-n="${n}">${pizzaSVG(n)}<span class="pmeta"><b>${n+1} of ${STEPS}</b>Every answer adds a topping</span></div>`;
 const backLink='<p style="margin-top:18px"><button class="link" data-act="back">Back</button></p>';
 function vTipi(){
  const s=quiz(), v=s.tipi[s.i];
@@ -363,28 +436,53 @@ function vStars(){
  <button class="primary wide" data-act="finish" style="margin-top:6px">Done</button>
  ${backLink}`;
 }
-function vSaving(){return `${BOW}<h1>Sending…</h1><p>One moment.</p>`}
+function vSaving(){return `<div class="oven">${pizzaSVG(STEPS,'spin')}</div><h1>Sending…</h1><p>One moment.</p>`}
 function lettersOf(text){
  let i=0;const out=[];
  for(const w of String(text).split(' ')){
-  out.push(`<span class="w">${[...w].map(ch=>{const k=i++;const d=Math.round(420+320*(1-Math.pow(0.88,k)));return `<span class="l" style="--d:${d}ms;--r:${(k*37)%17-8}deg">${esc(ch)}</span>`}).join('')}</span>`);
+  out.push(`<span class="w">${[...w].map(ch=>{const k=i++;const d=Math.round(1380+340*(1-Math.pow(0.88,k)));return `<span class="l" style="--d:${d}ms;--r:${(k*37)%17-8}deg">${esc(ch)}</span>`}).join('')}</span>`);
  }
- return{html:out.join(' '),last:Math.round(420+320*(1-Math.pow(0.88,Math.max(0,i-1))))};
+ return{html:out.join(' '),last:Math.round(1380+340*(1-Math.pow(0.88,Math.max(0,i-1))))};
 }
 function vBuddy(b){
   const L=lettersOf(andList(b.names)), cd=L.last+300;
-  return `<div class="buddy" data-k="${esc(JSON.stringify(b.names))}" style="--cd:${cd}ms" data-land="${L.last+260}">${BOW}
+  return `<div class="buddy" data-k="${esc(JSON.stringify(b.names))}" style="--cd:${cd}ms" data-land="1240">
+  <div class="box3d" aria-hidden="true">${STEAM}<div class="box-base">${pizzaSVG(STEPS)}</div><div class="box-lid"><div class="lid-front">${BOW}Pizzas &amp; Pyjamas<small>Special delivery</small></div><div class="lid-back"></div></div></div>
   <h1><span class="pre">Your pizza buddy is</span><span class="nm" aria-label="${esc(andList(b.names))}">${L.html}</span></h1>
   <div class="card"><p class="pct" data-to="${esc(b.pct)}">${esc(b.pct)}% match</p>
   <ul>${(b.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
   <p class="lbl note" style="margin:8px 0 2px">Talk about</p><ul>${(b.talk||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
   <p class="quote">${esc(BLURB)}</p></div>`;
 }
+// ---------- the pizza ----------
+const PZ=Array.from({length:STEPS},(_,i)=>{const a=i*2.39996+0.5,r=16+54*Math.sqrt((i+0.6)/STEPS);return[100+r*Math.cos(a),100+r*Math.sin(a),Math.round(a*57.3)%360]});
+const CHEESE=(()=>{let d='';for(let k=0;k<=72;k++){const t=k/72*Math.PI*2,r=73+3.6*Math.sin(t*7)+2.2*Math.sin(t*13+1);d+=(k?'L':'M')+(100+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1)}return d+'Z'})();
+const KINDS=['pep','basil','pep','cap','olive','pep','mush'];
+function topping(i,td){
+ const [x,y,deg]=PZ[i],k=KINDS[i%KINDS.length];let g;
+ if(k==='pep')g='<circle r="11.5" fill="#A3201B"/><circle r="11.5" fill="none" stroke="#7E1712" stroke-width="1.4"/><circle cx="-4" cy="-3" r="1.7" fill="#7E1712"/><circle cx="3.6" cy="1.6" r="1.5" fill="#7E1712"/><circle cx="-.8" cy="5" r="1.3" fill="#7E1712"/>';
+ else if(k==='basil')g='<path d="M-11 0Q0 -9 11 0Q0 9 -11 0Z" fill="#3E8E41"/><path d="M-9 0H9" stroke="#2A6A2E" stroke-width="1.3"/>';
+ else if(k==='cap')g='<path d="M-9 2Q0 -9 9 2" fill="none" stroke="#3E8E41" stroke-width="4.4" stroke-linecap="round"/>';
+ else if(k==='olive')g='<circle r="5.6" fill="none" stroke="#2E2622" stroke-width="3.4"/>';
+ else g='<path d="M-8 1A8 7 0 0 1 8 1Z" fill="#EADBC4" stroke="#B89A75" stroke-width="1.2"/><rect x="-2.6" y="1" width="5.2" height="6" rx="1.4" fill="#EADBC4" stroke="#B89A75" stroke-width="1.2"/>';
+ return `<g transform="translate(${PZ[i][0].toFixed(1)} ${PZ[i][1].toFixed(1)}) rotate(${deg})"><g class="tpi"${td!=null?` style="--td:${td}ms"`:''}>${g}</g></g>`;
+}
+function pizzaSVG(n,cls='',assemble=false){
+ let tops='';for(let i=0;i<n;i++)tops+=topping(i,assemble?Math.round(760+620*(1-Math.pow(0.9,i))):null);
+ return `<svg class="pizza ${cls}" viewBox="-4 -4 208 208" aria-hidden="true">
+ <circle class="crust" cx="100" cy="100" r="96" fill="#E3A85C"/>
+ <g class="crustline"><circle cx="100" cy="100" r="96" fill="none" stroke="#C4863A" stroke-width="4"/>${[0.3,1.2,2.1,2.9,3.8,4.6,5.5].map(a=>`<circle cx="${(100+88*Math.cos(a)).toFixed(1)}" cy="${(100+88*Math.sin(a)).toFixed(1)}" r="2.4" fill="#C4863A"/>`).join('')}</g>
+ <circle class="sauce" cx="100" cy="100" r="82" fill="#C8102E"/>
+ <path class="cheese" d="${CHEESE}" fill="#F6D27A"/>
+ <g class="cheese" fill="#FBE6A8">${[[70,80,9],[128,72,7],[118,128,10],[80,132,6],[104,100,5]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.7}"/>`).join('')}</g>
+ ${tops}</svg>`;
+}
+const STEAM='<svg class="steam" viewBox="0 0 100 70" aria-hidden="true"><path d="M25 66C15 52 35 42 25 26S30 8 26 2"/><path d="M50 66C40 50 60 40 50 24S56 6 52 0"/><path d="M75 66C65 52 85 42 75 26S80 8 76 2"/></svg>';
 const okBuddy=b=>b&&Array.isArray(b.names)&&b.names.length;
 function vWaiting(){
  if(okBuddy(mine))return vBuddy(mine);
- return `${BOW}<h1>You are in, ${esc(g.name)}!</h1>
- <p>Your answers are with Narayani. When she hits matchmake, your pizza buddy pops up right here.</p>
+ return `<div class="oven">${STEAM}${pizzaSVG(STEPS)}</div><h1>You are in, ${esc(g.name)}!</h1>
+ <p>Your pizza is built and your answers are with Narayani. When she hits matchmake, your pizza buddy pops up right here.</p>
  <p class="quote">${esc(BLURB)}</p>
  <p class="live"><i></i>${relayUp===false?'Waiting for the internet to come back…':'Keep this page open, or come back to it later on this phone.'}</p>
  <p><button class="link" data-act="restart">Redo the quiz</button></p>`;
@@ -498,19 +596,20 @@ function hostAddAnswer(s,by){
  addSub(sub);rebuild();
  seal(sub).then(t=>post(ANS,t)).catch(()=>{});
 }
-let hostDealt=null, freshN=0, bigN=0, bigPlay=false;
+let hostDealt=null, freshN=0, bigN=0, bigPlay=false, seenPeople=null, lastTally=null;
 function groupCard(gr,gi,big){
  const ps=gr.map(byId).filter(Boolean); if(ps.length<2)return '';
  const gk=[...gr].sort().join('|');
  let anim='';
- if(big&&bigPlay){const k=bigN++;anim=` deal" style="--d:${dealAt(k)}ms;--r:${k%2?3:-3}deg`}
+ let wrapD=-1;if(big&&bigPlay){wrapD=dealAt(bigN++)}
  else if(!big&&hostDealt&&!hostDealt.has(gk)){anim=` fresh" style="--d:${55*freshN++}ms;--r:${freshN%2?2:-2}deg`}
  if(!big&&hostDealt)hostDealt.add(gk);
  const inf=groupInfo(ps), title=andList(ps.map(p=>esc(p.name))).replace(/ and ([^,]*)$/,' &amp; $1');
- return `<div class="card group${anim}"><h3>${title}</h3><p class="pct">${inf.pct}% match</p>
+ const html=`<div class="card group${anim}"><h3>${title}</h3><p class="pct">${inf.pct}% match</p>
   <ul>${inf.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
   <p class="lbl">Talk about</p><ul>${inf.talk.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
   ${big?'':`<button class="small" data-act="unpair" data-g="${gi}">Unpair</button>`}</div>`;
+ return wrapD>=0?`<div class="flipwrap" style="--d:${wrapD}ms"><div class="cardback" aria-hidden="true">P&amp;P</div>${html}</div>`:html;
 }
 function vHost(){
  const groups=cleanGroups(cfg.groups), inG=new Set(groups.flat()), w=people.filter(p=>!inG.has(p.id));
@@ -533,7 +632,7 @@ function vHost(){
  <div class="cols">
   <section class="card">
    <h2>Who has answered</h2>
-   ${people.length?`<ul class="people">${people.map(p=>`<li><span>${esc(p.name)}</span><span class="row"><span class="tag ${inG.has(p.id)?'':'wait'}">${inG.has(p.id)?'matched':'waiting'}</span><button class="link" data-act="del" data-id="${esc(p.id)}">Remove</button></span></li>`).join('')}</ul>`:'<p class="note">Nobody yet. Answers show up here live.</p>'}
+   ${people.length?`<ul class="people">${people.map(p=>`<li class="${seenPeople&&!seenPeople.has(p.id)?'pop':''}"><span>${esc(p.name)}</span><span class="row"><span class="tag ${inG.has(p.id)?'':'wait'}">${inG.has(p.id)?'matched':'waiting'}</span><button class="link" data-act="del" data-id="${esc(p.id)}">Remove</button></span></li>`).join('')}</ul>`:'<p class="note">Nobody yet. Answers show up here live.</p>'}
    <p class="note" style="margin-top:10px">Answers wait online for 12 hours. If people answer early, open this page at least once in that time so they get saved on this device.</p>
   </section>
   <section class="card">
@@ -578,7 +677,7 @@ function vHost(){
   <button data-act="hideHost" class="link">Preview the guest quiz</button></div>
  </section>`;
 }
-const dealAt=k=>{let t=900;for(let j=0;j<k;j++)t+=Math.max(120,340*Math.pow(0.86,j));return Math.round(t)};
+const dealAt=k=>{let t=900;for(let j=0;j<k;j++)t+=Math.max(160,420*Math.pow(0.86,j));return Math.round(t)};
 function vReveal(){
  const groups=cleanGroups(cfg.groups);bigN=0;
  return `<button class="close" data-act="hide">Close</button><div class="stripes"></div><main>${BOW}<h1>Meet your pizza buddy</h1>
@@ -596,6 +695,10 @@ function render(){
   freshN=0;const firstDash=!hostDealt;
   app.innerHTML=vHost();
   if(firstDash){hostDealt=new Set(cleanGroups(cfg.groups).map(gr=>[...gr].sort().join('|')))}
+  seenPeople=new Set(people.map(p=>p.id));
+  const tb=[...app.querySelectorAll('.tally b')],tv=tb.map(x=>x.textContent);
+  if(lastTally&&!RM.matches)tb.forEach((x,i)=>{if(tv[i]!==lastTally[i])x.animate([{transform:'translateY(-.45em)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(0.34,1.56,0.64,1)'})});
+  lastTally=tv;
   if(!rv.hidden){const k=JSON.stringify(cleanGroups(cfg.groups));if(k!==rvKey){rvKey=k;bigPlay=false;rv.classList.remove('play');rv.innerHTML=vReveal()}}
   return;
  }
@@ -614,26 +717,26 @@ function motion(s){
  const key=(onHost?'h':'g')+s.step+':'+(s.i||0);
  const bd=app.querySelector('.buddy');
  if(bd){if(bd.dataset.k!==playedReveal){playedReveal=bd.dataset.k;playReveal(bd)}}
- else if(lastKey===null&&s.step==='name'){app.querySelector('.bow')?.classList.add('draw');app.classList.add('intro');setTimeout(()=>app.classList.remove('intro'),1200)}
+ else if(lastKey===null&&s.step==='name'){app.querySelector('.hero .bow')?.classList.add('draw');app.querySelector('.hero .pizza')?.classList.add('assemble');app.classList.add('intro');setTimeout(()=>app.classList.remove('intro'),2600)}
  else if(lastKey!==null&&key!==lastKey){
   const dir=pos<lastPos?-1:1;
   for(const el of app.children){if(el.classList.contains('progrow'))continue;
    el.animate(RM.matches?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${dir*30}px)`},{opacity:1,transform:'none'}],{duration:RM.matches?180:280,easing:EASE})}
  }
- const bar=app.querySelector('.progress i');
- if(bar){const to=+bar.dataset.p;if(lastProg!==null&&lastProg!==to&&!RM.matches)bar.animate([{transform:`scaleX(${lastProg})`},{transform:`scaleX(${to})`}],{duration:320,easing:EASE});lastProg=to}
+ const pr=app.querySelector('.progrow');
+ if(pr){const n=+pr.dataset.n;if(lastProg!==null&&n>lastProg&&n>0&&!RM.matches){const t=pr.querySelector('.pizza>g:last-of-type .tpi');if(t)t.animate([{opacity:0,transform:'translateY(-22px) scale(1.8)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(0.34,1.56,0.64,1)'});pr.querySelector('.pizza').animate([{transform:'rotate(0)'},{transform:'rotate(-4deg)'},{transform:'none'}],{duration:360,easing:EASE})}lastProg=n}
  lastKey=key;lastPos=pos;
 }
 function countUp(el,ms){
- const to=+el.dataset.to;if(!to||RM.matches)return;const t0=performance.now();
- (function f(t){const k=Math.min(1,(t-t0)/ms),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=v+'% match';if(k<1)requestAnimationFrame(f)})(t0);
+ const to=+el.dataset.to;if(!to||RM.matches){el.textContent=(el.dataset.to||'')+'% match';return}const t0=performance.now();
+ (function f(t){const k=Math.max(0,Math.min(1,(t-t0)/ms)),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=v+'% match';if(k<1)requestAnimationFrame(f)})(t0);
 }
 function playReveal(bd){
  bd.classList.add('play');
  const land=+bd.dataset.land||900, cd=parseInt(bd.style.getPropertyValue('--cd'))||1100;
- const pct=bd.querySelector('.pct');if(pct){pct.textContent='0% match';setTimeout(()=>countUp(pct,900),RM.matches?0:cd)}
+ const pct=bd.querySelector('.pct');if(pct&&!RM.matches){pct.textContent='0% match';setTimeout(()=>countUp(pct,900),cd)}
  if(RM.matches)return;
- setTimeout(()=>{const r=bd.querySelector('.nm').getBoundingClientRect();toppings(r.left+r.width/2,r.top+r.height/2,90);try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate([18,50,30])}catch(e){}},land);
+ setTimeout(()=>{const r=(bd.querySelector('.box-base')||bd.querySelector('.nm')).getBoundingClientRect();toppings(r.left+r.width/2,r.top+r.height*.4,110);try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate([18,50,30])}catch(e){}},land);
 }
 // a burst of pizza toppings, drawn on a canvas: pepperoni, basil, cheese and tiny candy canes
 function toppings(ox,oy,n){
@@ -673,9 +776,15 @@ app.addEventListener('submit',e=>{
   else{hostAddAnswer({name:nm,...d},'code');hostNote=`Added ${nm}.`;f.cName.value='';f.cCode.value=''}
   document.activeElement.blur();render()}
 });
+let tapBusy=false;
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]'); if(!b)return;
  const act=b.dataset.act, s=quiz();
+ if((act==='tipi'||act==='pick')&&!b.dataset.go&&!RM.matches){
+  if(tapBusy)return;tapBusy=true;
+  const r=b.getBoundingClientRect();
+  b.style.setProperty('--x',(e.clientX?e.clientX-r.left:r.width/2)+'px');b.style.setProperty('--y',(e.clientY?e.clientY-r.top:r.height/2)+'px');
+  b.classList.add('tap');setTimeout(()=>{tapBusy=false;b.dataset.go='1';b.click()},200);return}
  if(act==='tipi'){s.tipi[s.i]=+b.dataset.v;if(s.i<NT-1)s.i++;else{s.step='q';s.i=0}keep();render()}
  else if(act==='pick'){s.ans[s.i]=+b.dataset.v;if(s.i<NQ-1)s.i++;else s.step='stars';keep();render();if(s.step==='stars')scrollTo(0,0)}
  else if(act==='back'){
@@ -683,7 +792,7 @@ app.addEventListener('click',e=>{
   else if(s.step==='q'){if(s.i>0)s.i--;else{s.step='tipi';s.i=NT-1}}
   else if(s.step==='tipi'){if(s.i>0)s.i--;else s.step='name'}
   keep();render()}
- else if(act==='star'){const i=+b.dataset.v,k=s.stars.indexOf(i);if(k>=0)s.stars.splice(k,1);else if(s.stars.length<MAXSTARS)s.stars.push(i);keep();render()}
+ else if(act==='star'){const i=+b.dataset.v,k=s.stars.indexOf(i);if(k>=0)s.stars.splice(k,1);else if(s.stars.length<MAXSTARS)s.stars.push(i);keep();render();const nb=app.querySelector(`[data-act=star][data-v="${i}"]`);if(nb&&!RM.matches)nb.animate([{transform:'scale(.94)'},{transform:'scale(1.04)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(0.23,1,0.32,1)'})}
  else if(act==='finish'){
   if(onHost){hostAddAnswer(onHost,'host phone');onHost.step='added';render();scrollTo(0,0)}
   else{saveGuest();scrollTo(0,0)}}
@@ -705,7 +814,7 @@ app.addEventListener('click',e=>{
  else if(act==='resend'){const gs=cleanGroups(cfg.groups);sendFails=0;hostNote='Sent to everyone with a buddy again.';pushBuddies(gs,new Set(gs.flat()));render()}
  else if(act==='show'){bigPlay=true;rvKey=JSON.stringify(cleanGroups(cfg.groups));rv.innerHTML=vReveal();rv.hidden=false;rv.scrollTop=0;rv.classList.add('play');rv.querySelector('.bow').classList.add('draw');rv.querySelector('.close').focus({preventScroll:true});
   const n=rv.querySelectorAll('.group').length;bigPlay=false;
-  setTimeout(()=>{if(!rv.hidden)toppings(innerWidth/2,innerHeight*.45,150)},n?dealAt(n-1)+560:900)}
+  setTimeout(()=>{if(!rv.hidden)toppings(innerWidth/2,innerHeight*.5,190)},n?dealAt(n-1)+1000:900)}
  else if(act==='redo'){
   if(!redoArmed){redoArmed=true;render();setTimeout(()=>{redoArmed=false;render()},4000)}
   else{const all=cleanGroups(cfg.groups).flat();cfg.groups=[];redoArmed=false;saveCfg([],cfg.apart);clearBuddies(all);hostNote='All buddies cleared. Answers are kept.';render()}}
