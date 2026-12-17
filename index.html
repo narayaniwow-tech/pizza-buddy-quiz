@@ -449,11 +449,10 @@ function matchmake(people,groups,apart){
 }
 
 // ---------- relay + encryption ----------
-// No sign-in needed. Answers travel through ntfy.sh, a free public message relay.
+// No sign-in needed. Answers travel two independent routes (a Supabase database and public MQTT brokers).
 // Each answer is locked with the host's public key, so only the host link can read it.
-const RELAY='https://ntfy.sh', ANS='ppq-a-zcjgg7y4dbn4h7248t', CFGT='ppq-c-duhcrr8jwxd5a3ct48';
+const ANS='ppq-a-zcjgg7y4dbn4h7248t';
 const HOST_PUB={x:'lNEXCOygfuoDggTRoEyiJF_WNIHjx0WB9vYnlu4ppI0',y:'-NuKd0emsx1_RDuOiRUe6Ya4uXR-yRe8Z6bJutyJi8I'};
-const buddyTopic=t=>'ppq-b-'+t;
 const te=new TextEncoder(), td=new TextDecoder(), S=crypto.subtle, EC={name:'ECDH',namedCurve:'P-256'};
 const b64u=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -465,7 +464,7 @@ async function seal(obj){
  const ct=await S.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(obj)));
  return 'v1.'+b64u(await S.exportKey('raw',eph.publicKey))+'.'+b64u(iv)+'.'+b64u(ct);
 }
-let hostPriv=null, cfgKey=null;
+let hostPriv=null, cfgKey=null, hostSecret='';
 async function unseal(s){
  const p=String(s).split('.');if(p[0]!=='v1'||p.length!==4)throw new Error('not an answer');
  const ep=await S.importKey('raw',ub64u(p[1]),EC,false,[]);
@@ -474,23 +473,57 @@ async function unseal(s){
 }
 async function lock(obj){const iv=crypto.getRandomValues(new Uint8Array(12));return 'c1.'+b64u(iv)+'.'+b64u(await S.encrypt({name:'AES-GCM',iv},cfgKey,te.encode(JSON.stringify(obj))))}
 async function unlock(s){const p=String(s).split('.');if(p[0]!=='c1'||p.length!==3)throw new Error('not config');return JSON.parse(td.decode(await S.decrypt({name:'AES-GCM',iv:ub64u(p[1])},cfgKey,ub64u(p[2]))))}
-async function post(topic,text){const r=await fetch(RELAY+'/'+topic,{method:'POST',body:text});if(!r.ok)throw new Error('relay '+r.status);return r}
+// ---------- delivery: two independent routes, so no single service can stop the party ----------
+// Route 1: a Supabase database (confirmed writes, polled reads). Route 2: five public MQTT brokers
+// that keep the last message on each channel. Everything sent is already encrypted or harmless.
+const SB='https://xvoizfdrxakcybzrdbgu.supabase.co/rest/v1/rpc/', SBK='sb_publishable_IpS5420EBTo5QOZThkC4Rw_1cl88N0e';
+const MQ=['wss://public:public@public.cloud.shiftr.io','wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081','wss://mqtt.eclipseprojects.io:443/mqtt'];
+const T={ans:t=>'ppq/'+ANS+'/a/'+t,ansAll:'ppq/'+ANS+'/a/+',bud:t=>'ppq/'+ANS+'/b/'+t,cfg:'ppq/'+ANS+'/c'};
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
-let relayUp=null;
-// one live connection per channel; it replays everything the relay still holds (12 hours), then streams new messages
-function listen(topic,onMsg){
- const seen=new Set();let es=null,timer=null;
- const open=()=>{
-  es=new EventSource(RELAY+'/'+topic+'/sse?since=all');
-  es.addEventListener('open',()=>{if(relayUp!==true){relayUp=true;render()}});
-  es.addEventListener('message',e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(!m||m.event!=='message'||seen.has(m.id))return;seen.add(m.id);onMsg(m)});
-  es.addEventListener('error',()=>{if(es.readyState===2){if(relayUp!==false){relayUp=false;render()}again()}});
- };
- const again=()=>{if(timer)return;timer=setTimeout(()=>{timer=null;if(es)es.close();open()},4000)};
- open();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!es||es.readyState===2))again()});
+let relayUp=null, sbUp=null;
+const mq=[];let mqReady=null;
+function netChanged(){const up=sbUp===true||mq.some(b=>b.ok);const v=up?true:(sbUp===false&&mq.every(b=>!b.ok)?false:relayUp);if(v!==relayUp){relayUp=v;render()}}
+async function rpc(fn,args,ms=10000){
+ const c=new AbortController(),to=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal,cache:'no-store'});
+  if(!r.ok)throw new Error('db '+r.status);const j=await r.json();sbUp=true;netChanged();return j}
+ catch(e){if(!(e&&/db 4/.test(e.message))){sbUp=false;netChanged()}throw e}
+ finally{clearTimeout(to)}
 }
-
+function brokers(){
+ if(mqReady)return mqReady;
+ mqReady=new Promise(res=>{
+  if(window.mqtt)return res();
+  const sc=document.createElement('script');sc.src='mqtt.min.js';sc.onload=()=>res();sc.onerror=()=>res();document.head.appendChild(sc);
+ }).then(()=>{
+  if(!window.mqtt)return mq;
+  for(const u of MQ){try{
+   const c=mqtt.connect(u,{connectTimeout:8000,reconnectPeriod:6000,keepalive:30,clean:true,clientId:'ppq'+Math.random().toString(36).slice(2,12)});
+   const b={c,ok:false,subs:new Map()};
+   c.on('connect',()=>{b.ok=true;for(const t of b.subs.keys())c.subscribe(t,{qos:1});netChanged()});
+   c.on('close',()=>{if(b.ok){b.ok=false;netChanged()}});
+   c.on('error',()=>{});
+   c.on('message',(t,m)=>{for(const [pat,f] of b.subs){if(pat===t||(pat.endsWith('/+')&&t.startsWith(pat.slice(0,-1))&&!t.slice(pat.length-1).includes('/')))f(t,String(m))}});
+   mq.push(b);
+  }catch(e){}}
+  return mq;
+ });
+ return mqReady;
+}
+async function mqSub(topic,f){const bs=await brokers();for(const b of bs){b.subs.set(topic,f);if(b.c.connected)b.c.subscribe(topic,{qos:1})}}
+// keep a copy on every broker; true as soon as any one confirms it has it
+function mqPub(topic,text,ms=9000){
+ return brokers().then(bs=>new Promise(res=>{
+  let left=bs.length,done=false;const fin=v=>{if(done)return;if(v){done=true;res(true)}else if(--left<=0){done=true;res(false)}};
+  if(!left)return res(false);setTimeout(()=>{if(!done){done=true;res(false)}},ms);
+  for(const b of bs){try{b.c.publish(topic,text,{qos:1,retain:true},e=>fin(!e))}catch(e){fin(false)}}
+ }));
+}
+// a guest's answers: true when at least one route confirms it has them
+function deliver(box,tok){
+ const routes=[rpc('ppq_submit',{p_tok:tok,p_blob:box}).then(r=>r===true,()=>false),mqPub(T.ans(tok),box)];
+ return new Promise(res=>{let n=routes.length;routes.forEach(p=>p.then(ok=>{if(ok)res(true);else if(--n===0)res(false)}))});
+}
 // ---------- host key ----------
 // The host link ends in #host=<secret>. It is stored on that device and never sent anywhere.
 const HKEY='pp-buddy-host-key';
@@ -505,6 +538,7 @@ async function loadHostKey(){
   hostPriv=await S.importKey('jwk',{kty:'EC',crv:'P-256',x:HOST_PUB.x,y:HOST_PUB.y,d,ext:true},EC,false,['deriveKey']);
   const t=await unseal(await seal({ok:1}));if(!t.ok)throw new Error('wrong key');
   cfgKey=await S.importKey('raw',await S.digest('SHA-256',te.encode('pp-cfg:'+d)),'AES-GCM',false,['encrypt','decrypt']);
+  hostSecret=b64u(await S.digest('SHA-256',te.encode('pp-sb:'+d)));
   save(HKEY,d);
   return true;
  }catch(e){hostPriv=null;cfgKey=null;return false}
@@ -635,22 +669,38 @@ const watching=new Set();
 function watchMine(){
  const tok=g.tok;
  if(owner||watching.has(tok))return;watching.add(tok);
- listen(buddyTopic(tok),m=>{
-  if(tok!==g.tok)return;
-  let d;try{d=JSON.parse(m.message)}catch(_){return}
+ const got=text=>{
+  if(tok!==g.tok||!text)return;
+  let d;try{d=JSON.parse(text)}catch(_){return}
   if(!d||(+d.at||0)<mineAt)return;mineAt=+d.at||0;
   const was=JSON.stringify(mine);mine=okBuddy(d.b)?d.b:null;
   if(JSON.stringify(mine)!==was&&!onHost&&(g.step==='code'||g.step==='waiting')){render();if(mine)scrollTo(0,0)}
- });
+ };
+ mqSub(T.bud(tok),(t,m)=>got(m));
+ const poll=()=>rpc('ppq_buddy',{p_tok:tok}).then(got,()=>{});
+ poll();setInterval(()=>{if(!document.hidden)poll()},4000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 }
 async function saveGuest(){
  g.step='saving';keep();render();
  try{
-  const box=await seal({n:g.name,c:encode(g),k:g.tok,at:Date.now(),by:'guest'});
-  await withTimeout(post(ANS,box),12000);
-  g.step='waiting';
+  g.box=await seal({n:g.name,c:encode(g),k:g.tok,at:Date.now(),by:'guest'});keep();
+  g.step=(await deliver(g.box,g.tok))?'waiting':'code';
  }catch(e){g.step='code'}
  keep();watchMine();render();scrollTo(0,0);
+ if(g.step==='code')retrySend();
+}
+// if nothing confirmed, quietly try again until something does
+let retrying=false;
+function retrySend(first){
+ if(retrying)return;retrying=true;
+ const tick=async()=>{
+  if(g.step!=='code'){retrying=false;return}
+  try{if(!g.box){g.box=await seal({n:g.name,c:encode(g),k:g.tok,at:Date.now(),by:'guest'});keep()}}catch(e){}
+  if(g.box&&await deliver(g.box,g.tok)){g.step='waiting';keep();render();retrying=false;return}
+  setTimeout(tick,15000);
+ };
+ setTimeout(tick,first?300:4000);
 }
 
 // ---------- host ----------
@@ -671,6 +721,7 @@ function rebuild(){
 }
 function addSub(s){
  if(!s||typeof s.n!=='string'||typeof s.k!=='string'||!/^[a-z0-9]{6,24}$/.test(s.k)||!decode(s.c))return false;
+ const old=subs[s.k];if(old&&old.code===s.c&&old.at>=(+s.at||0))return false;
  const name=s.n.trim().slice(0,30);if(!name)return false;
  subs[s.k]={name,code:s.c,tok:s.k,at:+s.at||Date.now(),by:String(s.by||'guest').slice(0,12)};
  save(HC,subs);return true;
@@ -678,14 +729,19 @@ function addSub(s){
 function startHost(){
  if(hostStarted)return;hostStarted=true;
  subs=load(HC,{})||{};cfg=normCfg(load(HCFG,null));rebuild();
- listen(ANS,async m=>{try{if(addSub(await unseal(m.message))){rebuild();render()}}catch(e){}});
- listen(CFGT,async m=>{try{const c=normCfg(await unlock(m.message));if(c.at>cfg.at){cfg=c;save(HCFG,cfg);rebuild();render()}}catch(e){}});
+ const seenBox=new Set();
+ const onBox=async text=>{if(!text||seenBox.has(text))return;seenBox.add(text);try{if(addSub(await unseal(text))){rebuild();render()}}catch(e){}};
+ const onCfg=async text=>{if(!text)return;try{const c=normCfg(await unlock(text));if(c.at>cfg.at){cfg=c;save(HCFG,cfg);rebuild();render()}}catch(e){}};
+ mqSub(T.ansAll,(t,m)=>onBox(m));mqSub(T.cfg,(t,m)=>onCfg(m));
+ const pollA=()=>rpc('ppq_host_answers',{p_secret:hostSecret}).then(async rows=>{for(const r of rows||[])await onBox(r.blob)},()=>{});
+ const pollC=()=>rpc('ppq_host_config',{p_secret:hostSecret}).then(onCfg,()=>{});
+ pollA();pollC();setInterval(()=>{if(!document.hidden){pollA();pollC()}},4000);
 }
 // config syncs (locked) to any other device that has the host link
 function saveCfg(groups,apart){
  cfg.groups=groups;cfg.apart=apart;cfg.at=Date.now();save(HCFG,cfg);
  const snap={groups:cfg.groups,apart:cfg.apart,removed:cfg.removed,at:cfg.at};
- lock(snap).then(t=>post(CFGT,t)).catch(()=>{});
+ lock(snap).then(t=>{rpc('ppq_host_put_config',{p_secret:hostSecret,p_blob:t}).catch(()=>{});mqPub(T.cfg,t)}).catch(()=>{});
 }
 const cleanGroups=gs=>gs.map(gr=>gr.filter(id=>byId(id))).filter(gr=>gr.length>1);
 function buddyFor(id,gr){
@@ -695,12 +751,15 @@ function buddyFor(id,gr){
  return{names:others.map(p=>p.name),pct:inf.pct,why:inf.why,talk:inf.talk};
 }
 let sendFails=0;
-function sendBuddy(id,b){
- const p=byId(id);if(!p||!p.tok)return;
- post(buddyTopic(p.tok),JSON.stringify({b,at:Date.now()})).catch(()=>{sendFails++;hostNote='Some phones did not get their buddy. Check the wifi, then press Send buddies to phones again.';render()});
+function sendBuddies(list){
+ const rows=[];for(const [id,b] of list){const p=byId(id);if(p&&p.tok)rows.push({tok:p.tok,payload:JSON.stringify({b,at:Date.now()})})}
+ if(!rows.length)return;
+ const db=rpc('ppq_host_buddies',{p_secret:hostSecret,p_rows:rows}).then(n=>n>=rows.length,()=>false);
+ const viaMq=Promise.all(rows.map(r=>mqPub(T.bud(r.tok),r.payload))).then(a=>a.every(Boolean));
+ Promise.all([db,viaMq]).then(([a,b])=>{if(!a&&!b){sendFails++;hostNote='Some phones did not get their buddy. Check the wifi, then press Send buddies to phones again.';render()}});
 }
-function pushBuddies(groups,changedIds){for(const gr of groups)for(const id of gr)if(changedIds.has(id))sendBuddy(id,buddyFor(id,gr))}
-function clearBuddies(ids){for(const id of ids)sendBuddy(id,null)}
+function pushBuddies(groups,changedIds){const l=[];for(const gr of groups)for(const id of gr)if(changedIds.has(id))l.push([id,buddyFor(id,gr)]);sendBuddies(l)}
+function clearBuddies(ids){sendBuddies([...ids].map(id=>[id,null]))}
 function doMatchmake(){
  const before=cleanGroups(cfg.groups), out=matchmake(people,before,cfg.apart);
  const changed=new Set();
@@ -714,7 +773,7 @@ function doMatchmake(){
 function hostAddAnswer(s,by){
  const sub={n:s.name,c:encode(s),k:s.tok||newTok(),at:Date.now(),by};
  addSub(sub);rebuild();
- seal(sub).then(t=>post(ANS,t)).catch(()=>{});
+ seal(sub).then(t=>deliver(t,sub.k)).catch(()=>{});
 }
 let hostDealt=null, freshN=0, bigN=0, bigPlay=false, seenPeople=null, lastTally=null;
 function groupCard(gr,gi,big){
@@ -959,6 +1018,8 @@ loadHostKey().then(ok=>{
  if(IS_DASH){app.innerHTML=`${BOW}<h1>Dashboard locked</h1><p>This link is missing its secret key. Open the full dashboard link Narayani saved.</p><p><a class="btn primary" href="../">Go to the pizza buddy quiz</a></p>`;return}
  if(g.step==='waiting'||g.step==='code')watchMine();
  if(g.step==='saving')saveGuest();
+ if(g.step==='code')retrySend(true);
+ if(g.step==='waiting'&&g.box&&!owner)deliver(g.box,g.tok);
 });
 }
 </script>
