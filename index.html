@@ -657,7 +657,7 @@ function vCode(){
  if(okBuddy(mine))return vBuddy(mine);
  const code=encode(g), m=msgFor(g);
  return `${BOW}<h1>Almost there, ${esc(g.name)}!</h1>
- <p>Your answers did not send. Check your internet and try again, or send them to Narayani on WhatsApp.</p>
+ <p>Your answers did not send yet. They are saved on this phone and it keeps trying by itself. Check your internet, or send them to Narayani on WhatsApp.</p>
  <button class="primary wide big" data-act="retrySave">Try sending again</button>
  <a class="btn green wide" style="margin-top:12px" href="https://wa.me/?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Send on WhatsApp instead</a>
  <div class="card" style="margin:16px 0">
@@ -704,13 +704,15 @@ async function saveGuest(){
 }
 // if nothing confirmed, quietly try again until something does
 let retrying=false;
+addEventListener('online',()=>{if(g.step==='code'){retrying=false;retrySend(true)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&g.step==='code'&&!retrying)retrySend(true)});
 function retrySend(first){
  if(retrying)return;retrying=true;
  const tick=async()=>{
   if(g.step!=='code'){retrying=false;return}
   try{if(!g.box){g.box=await seal({n:g.name,c:encode(g),k:g.tok,at:Date.now(),by:'guest'});keep()}}catch(e){}
   if(g.box&&await deliver(g.box,g.tok)){g.step='waiting';keep();render();retrying=false;return}
-  setTimeout(tick,15000);
+  setTimeout(tick,7000);
  };
  setTimeout(tick,first?300:4000);
 }
@@ -726,11 +728,19 @@ function rebuild(){
  for(const s of Object.values(subs)){
   if(cfg.removed.includes(s.tok))continue;
   const d=decode(s.code);if(!d)continue;
-  latest[s.tok]={id:s.tok,name:s.name,tok:s.tok,at:s.at,by:s.by,...d};
+  latest[s.tok]={id:s.tok,name:s.name,tok:s.tok,toks:[s.tok],at:s.at,by:s.by,...d};
  }
- people=Object.values(latest).sort((a,b)=>a.at-b.at||(a.tok<b.tok?-1:1));
- // two guests with the same name are two people: the later one is shown as "Name (2)"
- const seen={};for(const q of people){const k=q.name.trim().toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)q.name=q.name+' ('+seen[k]+')'}
+ const all=Object.values(latest).sort((a,b)=>a.at-b.at||(a.tok<b.tok?-1:1));
+ // Same name + nearly the same answers = one person who did the quiz twice (keep the newest answers,
+ // remember every phone/tab so the buddy reaches whichever is open). Same name + different answers = two people.
+ people=[];
+ for(const q of all){
+  const k=q.name.trim().toLowerCase();
+  const twin=people.find(x=>x.name.trim().toLowerCase()===k&&score(x,q)>=0.88);
+  if(twin){twin.toks.push(q.tok);twin.tipi=q.tipi;twin.ans=q.ans;twin.stars=q.stars;twin.tok=q.tok;twin.by=q.by}
+  else people.push(q);
+ }
+ const seen={};for(const q of people){const k=q.name.trim().toLowerCase();seen[k]=(seen[k]||0)+1;q.base=q.name;if(seen[k]>1)q.name=q.name+' ('+seen[k]+')'}
 }
 function addSub(s){
  if(!s||typeof s.n!=='string'||typeof s.k!=='string'||!/^[a-z0-9]{6,24}$/.test(s.k)||!decode(s.c))return false;
@@ -743,7 +753,9 @@ function startHost(){
  if(hostStarted)return;hostStarted=true;
  subs=load(HC,{})||{};cfg=normCfg(load(HCFG,null));rebuild();
  const seenBox=new Set();
- const onBox=async text=>{if(!text||seenBox.has(text))return;seenBox.add(text);try{if(addSub(await unseal(text))){rebuild();render()}}catch(e){}};
+ const onBox=async text=>{if(!text||seenBox.has(text))return;seenBox.add(text);try{const sub=await unseal(text);if(addSub(sub)){rebuild();render();
+   // someone already matched did the quiz again on another phone or tab: send their buddy there too
+   const me=people.find(x=>x.toks.includes(sub.k));if(me&&me.toks.length>1){const gr=cleanGroups(cfg.groups).find(x=>x.includes(me.id));if(gr)sendBuddies([[me.id,buddyFor(me.id,gr)]])}}}catch(e){}};
  const onCfg=async text=>{if(!text)return;try{const c=normCfg(await unlock(text));if(c.at>cfg.at){cfg=c;save(HCFG,cfg);rebuild();render()}}catch(e){}};
  mqSub(T.ansAll,(t,m)=>onBox(m));mqSub(T.cfg,(t,m)=>onCfg(m));
  const pollA=()=>rpc('ppq_host_answers',{p_secret:hostSecret}).then(async rows=>{for(const r of rows||[])await onBox(r.blob)},()=>{});
@@ -765,7 +777,7 @@ function buddyFor(id,gr){
 }
 let sendFails=0;
 function sendBuddies(list){
- const rows=[];for(const [id,b] of list){const p=byId(id);if(p&&p.tok)rows.push({tok:p.tok,payload:JSON.stringify({b,at:Date.now()})})}
+ const rows=[];for(const [id,b] of list){const p=byId(id);if(!p)continue;for(const tok of new Set(p.toks||[p.tok]))if(tok)rows.push({tok,payload:JSON.stringify({b,at:Date.now()})})}
  if(!rows.length)return;
  const db=rpc('ppq_host_buddies',{p_secret:hostSecret,p_rows:rows}).then(n=>n>=rows.length,()=>false);
  const viaMq=Promise.all(rows.map(r=>mqPub(T.bud(r.tok),r.payload))).then(a=>a.every(Boolean));
@@ -1010,7 +1022,7 @@ app.addEventListener('click',e=>{
  else if(act==='del'){const id=b.dataset.id;const gs=cleanGroups(cfg.groups);const gr=gs.find(x=>x.includes(id));
   const ng=gs.map(x=>x.filter(y=>y!==id)).filter(x=>x.length>1);
   if(gr){const rest=gr.filter(y=>y!==id);if(rest.length<2)clearBuddies(rest);else pushBuddies([rest],new Set(rest))}
-  clearBuddies([id]);cfg.removed=[...cfg.removed,id];saveCfg(ng,cfg.apart.filter(x=>!x.includes(id)));rebuild();render()}
+  clearBuddies([id]);cfg.removed=[...cfg.removed,...((byId(id)||{}).toks||[id])];saveCfg(ng,cfg.apart.filter(x=>!x.includes(id)));rebuild();render()}
  else if(act==='resend'){const gs=cleanGroups(cfg.groups);sendFails=0;hostNote='Sent to everyone with a buddy again.';pushBuddies(gs,new Set(gs.flat()));render()}
  else if(act==='show'){bigPlay=true;rvKey=JSON.stringify(cleanGroups(cfg.groups));rv.innerHTML=vReveal();rv.hidden=false;rv.scrollTop=0;rv.classList.add('play');rv.querySelector('.bow').classList.add('draw');rv.querySelector('.close').focus({preventScroll:true});
   const n=rv.querySelectorAll('.group').length;bigPlay=false;
