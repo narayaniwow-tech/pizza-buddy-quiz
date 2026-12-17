@@ -325,6 +325,18 @@ input:focus,textarea:focus{outline:none;translate:-1px -1px;box-shadow:5px 5px 0
 @media(prefers-reduced-motion:reduce){.opts button.tap,.scale button.tap,.chip.bump{animation:none}.cheer{animation:fadeonly 300ms ease both}
  button,.btn,.opts button::before{transition-duration:120ms!important}}
 </style>
+<script>
+// Older phones (before iOS 17.5 / Chrome 123) do not know light-dark(): give them the light colours.
+(function(){try{if(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#fff,#000)'))return}catch(e){}
+var st=document.querySelector('style');if(!st)return;var t=st.textContent,o='',i=0;
+for(;;){var k=t.indexOf('light-dark(',i);if(k<0){o+=t.slice(i);break}
+ o+=t.slice(i,k);var j=k+11,d=1,c=-1;
+ for(;j<t.length&&d>0;j++){var ch=t.charAt(j);if(ch==='(')d++;else if(ch===')')d--;else if(ch===','&&d===1&&c<0)c=j}
+ o+=t.slice(k+11,c).replace(/^\s+|\s+$/g,'');i=j}
+st.textContent=o})();
+// If the quiz cannot start on this phone, say so instead of loading forever.
+setTimeout(function(){var a=document.getElementById('app');if(a&&/Loading the quiz/.test(a.textContent))a.innerHTML='<h1>Find your pizza buddy</h1><p>The quiz could not start on this phone. Please refresh the page, or ask Narayani to do the quiz on their phone.</p>'},9000);
+</script>
 </head>
 <body>
 <div class="stripes"></div>
@@ -522,7 +534,7 @@ function mqPub(topic,text,ms=9000){
 // a guest's answers: true when at least one route confirms it has them
 function deliver(box,tok){
  const routes=[rpc('ppq_submit',{p_tok:tok,p_blob:box}).then(r=>r===true,()=>false),mqPub(T.ans(tok),box)];
- return new Promise(res=>{let n=routes.length;routes.forEach(p=>p.then(ok=>{if(ok)res(true);else if(--n===0)res(false)}))});
+ return new Promise(res=>{let n=routes.length;setTimeout(()=>res(false),20000);routes.forEach(p=>p.then(ok=>{if(ok)res(true);else if(--n===0)res(false)},()=>{if(--n===0)res(false)}))});
 }
 // ---------- host key ----------
 // The host link ends in #host=<secret>. It is stored on that device and never sent anywhere.
@@ -714,10 +726,11 @@ function rebuild(){
  for(const s of Object.values(subs)){
   if(cfg.removed.includes(s.tok))continue;
   const d=decode(s.code);if(!d)continue;
-  const k=s.name.trim().toLowerCase();
-  if(!latest[k]||latest[k].at<s.at)latest[k]={id:s.tok,name:s.name,tok:s.tok,at:s.at,by:s.by,...d};
+  latest[s.tok]={id:s.tok,name:s.name,tok:s.tok,at:s.at,by:s.by,...d};
  }
- people=Object.values(latest).sort((a,b)=>a.at-b.at);
+ people=Object.values(latest).sort((a,b)=>a.at-b.at||(a.tok<b.tok?-1:1));
+ // two guests with the same name are two people: the later one is shown as "Name (2)"
+ const seen={};for(const q of people){const k=q.name.trim().toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)q.name=q.name+' ('+seen[k]+')'}
 }
 function addSub(s){
  if(!s||typeof s.n!=='string'||typeof s.k!=='string'||!/^[a-z0-9]{6,24}$/.test(s.k)||!decode(s.c))return false;
